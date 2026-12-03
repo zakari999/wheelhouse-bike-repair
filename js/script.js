@@ -317,9 +317,11 @@ function initHeroFallback() {
   const heroPhoto = document.querySelector('.hero-photo');
   if (!heroPhoto) return;
 
-  heroPhoto.addEventListener('error', () => {
+  const showFallback = () => {
     heroPhoto.style.display = 'none';
-  });
+  };
+  heroPhoto.addEventListener('error', showFallback);
+  if (heroPhoto.complete && heroPhoto.naturalWidth === 0) showFallback();
 }
 
 // --------------------------------------------------------------------------
