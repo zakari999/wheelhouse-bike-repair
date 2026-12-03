@@ -1,3 +1,5 @@
+import { initRepairForm } from './repair-form.js';
+
 // ==========================================================================
 // Wheelhouse Bike Repair — Interactive Behaviour & Lead Generation
 // Kumasi, Ghana | Accessible, Mobile-First JavaScript
@@ -171,147 +173,6 @@ function initServicePreselection() {
 }
 
 // --------------------------------------------------------------------------
-// 4. Repair Request Form (Accessible Validation & WhatsApp Generator)
-// --------------------------------------------------------------------------
-function initRepairForm() {
-  const repairForm = document.querySelector('#repair-form');
-  const nameInput = document.querySelector('#customer-name');
-  const phoneInput = document.querySelector('#customer-phone');
-  const serviceSelect = document.querySelector('#service-select');
-  const notesInput = document.querySelector('#repair-notes');
-  const nameError = document.querySelector('#name-error');
-  const phoneError = document.querySelector('#phone-error');
-  const serviceError = document.querySelector('#service-error');
-  const formStatus = document.querySelector('#form-status');
-
-  if (!repairForm) return;
-
-  function setFieldError(input, errorEl, message) {
-    if (!input || !errorEl) return;
-    input.classList.add('has-error');
-    input.setAttribute('aria-invalid', 'true');
-    errorEl.textContent = message;
-  }
-
-  function clearFieldError(input, errorEl) {
-    if (!input || !errorEl) return;
-    input.classList.remove('has-error');
-    input.removeAttribute('aria-invalid');
-    errorEl.textContent = '';
-  }
-
-  function checkFormStatus() {
-    if (!formStatus) return;
-    const hasAnyError = repairForm.querySelector('.has-error');
-    if (!hasAnyError && formStatus.classList.contains('error')) {
-      formStatus.textContent = '';
-      formStatus.className = 'form-status';
-    }
-  }
-
-  // Clear errors dynamically on user input
-  if (nameInput) {
-    nameInput.addEventListener('input', () => {
-      if (nameInput.value.trim()) {
-        clearFieldError(nameInput, nameError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  if (phoneInput) {
-    phoneInput.addEventListener('input', () => {
-      if (phoneInput.value.trim()) {
-        clearFieldError(phoneInput, phoneError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  if (serviceSelect) {
-    serviceSelect.addEventListener('change', () => {
-      if (serviceSelect.value) {
-        clearFieldError(serviceSelect, serviceError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  repairForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const name = String(nameInput ? nameInput.value : '').trim();
-    const phone = String(phoneInput ? phoneInput.value : '').trim();
-    const service = String(serviceSelect ? serviceSelect.value : '').trim();
-    const notes = String(notesInput ? notesInput.value : '').trim();
-
-    let hasErrors = false;
-    let firstInvalidField = null;
-
-    if (!name) {
-      setFieldError(nameInput, nameError, 'Please enter your name.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = nameInput;
-    } else {
-      clearFieldError(nameInput, nameError);
-    }
-
-    if (!phone) {
-      setFieldError(phoneInput, phoneError, 'Please enter your phone number.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = phoneInput;
-    } else {
-      clearFieldError(phoneInput, phoneError);
-    }
-
-    if (!service) {
-      setFieldError(serviceSelect, serviceError, 'Please select a service.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = serviceSelect;
-    } else {
-      clearFieldError(serviceSelect, serviceError);
-    }
-
-    if (hasErrors) {
-      if (formStatus) {
-        formStatus.className = 'form-status error';
-        formStatus.textContent = 'Please fill out all required fields marked below.';
-      }
-      if (firstInvalidField) {
-        firstInvalidField.focus();
-      }
-      return;
-    }
-
-    // All fields are valid
-    if (formStatus) {
-      formStatus.className = 'form-status success';
-      formStatus.textContent =
-        'Your message is ready in WhatsApp. Please tap Send there to contact the workshop.';
-    }
-
-    const messageLines = [
-      'Hello Wheelhouse! I would like to enquire about a bike repair.',
-      '',
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      `Service: ${service}`,
-      notes ? `Description: ${notes}` : '',
-      '',
-      'Please let me know the next steps. Thank you!'
-    ].filter((line, idx, arr) => line || (idx > 0 && arr[idx - 1] !== ''));
-
-    const message = messageLines.join('\n');
-    const url = `https://wa.me/${CONTACT.whatsappInternational}?text=${encodeURIComponent(message)}`;
-
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!popup) {
-      window.location.href = url;
-    }
-  });
-}
-
-// --------------------------------------------------------------------------
 // 5. Hero Image Offline Fallback Handler
 // --------------------------------------------------------------------------
 function initHeroFallback() {
@@ -373,7 +234,7 @@ function init() {
   initNavigation();
   initServiceFilter();
   initServicePreselection();
-  initRepairForm();
+  initRepairForm(CONTACT);
   initHeroFallback();
   initYear();
   initBackToTop();
@@ -384,19 +245,3 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
-
-// ==========================================================================
-// Preserved Starter Sections for Future Applied JavaScript Modules
-// ==========================================================================
-
-// === SECTION 1: Common questions accordion ===
-// Each .faq-trigger should expand and collapse its paired .faq-body when clicked.
-
-// === SECTION 2: Service request tracker ===
-// When the booking form is submitted, add the customer's name and request
-// to the list below the form. Prevent the page from refreshing on submit.
-
-// === SECTION 3: Contact form ===
-// Validate the contact form before submission.
-// Show a success message when all fields are correctly filled in.
-// If a required field is missing, tell the user what needs to be fixed.
