@@ -1,3 +1,5 @@
+import { initRepairForm } from './repair-form.js';
+
 // ==========================================================================
 // Wheelhouse Bike Repair — Interactive Behaviour & Lead Generation
 // Kumasi, Ghana | Accessible, Mobile-First JavaScript
@@ -49,6 +51,13 @@ function initNavigation() {
       setMenuState(false);
     }
   });
+
+  header.addEventListener('focusout', (event) => {
+    if (!header.contains(event.relatedTarget)) setMenuState(false);
+  });
+  window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+    if (event.matches) setMenuState(false);
+  });
 }
 
 // --------------------------------------------------------------------------
@@ -59,6 +68,7 @@ function initServiceFilter() {
   const serviceCards = [...document.querySelectorAll('.service-card')];
   const filterNote = document.querySelector('#filter-note');
   const resetBtn = document.querySelector('#reset-services');
+  let noteTimer;
 
   if (!problemButtons.length || !serviceCards.length) return;
 
@@ -70,6 +80,7 @@ function initServiceFilter() {
   };
 
   function applyFilter(category, clickedButton) {
+    clearTimeout(noteTimer);
     const isCurrentlyActive =
       clickedButton && clickedButton.getAttribute('aria-pressed') === 'true';
 
@@ -83,12 +94,13 @@ function initServiceFilter() {
       problemButtons.forEach((btn) => {
         btn.setAttribute('aria-pressed', 'false');
       });
+      if (resetBtn) resetBtn.hidden = true;
 
       if (filterNote) {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
         // Hide after short duration or keep clear
-        setTimeout(() => {
+        noteTimer = setTimeout(() => {
           if (!document.querySelector('.problem-card[aria-pressed="true"]')) {
             filterNote.hidden = true;
           }
@@ -106,11 +118,11 @@ function initServiceFilter() {
       if (isMatch) matchedCards.push(card);
     });
     const matchCount = matchedCards.length;
-    const lastMatchedCard = matchedCards[matchCount - 1] || null;
 
     problemButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', btn === clickedButton ? 'true' : 'false');
     });
+    if (resetBtn) resetBtn.hidden = false;
 
     if (filterNote) {
       filterNote.hidden = false;
@@ -119,50 +131,8 @@ function initServiceFilter() {
       filterNote.textContent = `Showing ${matchCount} matching ${noun} for ${label}. Select “View all services” to see every option.`;
     }
 
-    // Scroll smoothly so both the filter status and full matching service card stay comfortably framed
-    const servicesSection = document.querySelector('#services');
-    if (servicesSection) {
-      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => {
-        const header = document.querySelector('.site-header');
-        const mobileCta = document.querySelector('.mobile-cta');
-        const sectionHead = servicesSection.querySelector('.section-head');
-        const headerHeight = header ? header.getBoundingClientRect().height : 0;
-        const ctaVisible = mobileCta && window.getComputedStyle(mobileCta).display !== 'none';
-        const ctaHeight = ctaVisible ? mobileCta.getBoundingClientRect().height : 0;
-
-        const minTop = headerHeight + 20;
-        const usableBottom = window.innerHeight - ctaHeight - 24;
-        const headTop =
-          (sectionHead || servicesSection).getBoundingClientRect().top + window.scrollY;
-        const anchorEl =
-          filterNote && !filterNote.hidden ? filterNote : matchedCards[0] || servicesSection;
-        const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
-        const resultBottom =
-          (lastMatchedCard || anchorEl).getBoundingClientRect().bottom + window.scrollY;
-
-        const idealScrollY = headTop - minTop;
-        const fitCardScrollY = resultBottom - usableBottom;
-        const maxFilterScrollY = anchorTop - minTop;
-        const targetScrollY = Math.max(
-          0,
-          Math.min(maxFilterScrollY, Math.max(idealScrollY, fitCardScrollY))
-        );
-
-        window.scrollTo({
-          top: targetScrollY,
-          behavior: isReduced ? 'auto' : 'smooth'
-        });
-
-        if (!isReduced) {
-          matchedCards.forEach((card) => {
-            card.classList.remove('filter-highlight');
-            void card.offsetWidth;
-            card.classList.add('filter-highlight');
-          });
-        }
-      }, 60);
-    }
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isReduced) matchedCards.forEach((card) => card.classList.add('filter-highlight'));
   }
 
   problemButtons.forEach((button) => {
@@ -174,9 +144,6 @@ function initServiceFilter() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       applyFilter('all', null);
-      if (problemButtons.length > 0) {
-        problemButtons[0].focus();
-      }
     });
   }
 }
@@ -186,7 +153,7 @@ function initServiceFilter() {
 // --------------------------------------------------------------------------
 function initServicePreselection() {
   const serviceSelect = document.querySelector('#service-select');
-  const serviceLinks = document.querySelectorAll('.service-link');
+  const serviceLinks = document.querySelectorAll('a[data-service]');
 
   if (!serviceSelect || !serviceLinks.length) return;
 
@@ -195,6 +162,7 @@ function initServicePreselection() {
       const targetService = link.dataset.service;
       if (targetService) {
         serviceSelect.value = targetService;
+        serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
         serviceSelect.classList.remove('has-error');
         serviceSelect.removeAttribute('aria-invalid');
         const serviceError = document.querySelector('#service-error');
@@ -205,156 +173,17 @@ function initServicePreselection() {
 }
 
 // --------------------------------------------------------------------------
-// 4. Repair Request Form (Accessible Validation & WhatsApp Generator)
-// --------------------------------------------------------------------------
-function initRepairForm() {
-  const repairForm = document.querySelector('#repair-form');
-  const nameInput = document.querySelector('#customer-name');
-  const phoneInput = document.querySelector('#customer-phone');
-  const serviceSelect = document.querySelector('#service-select');
-  const notesInput = document.querySelector('#repair-notes');
-  const nameError = document.querySelector('#name-error');
-  const phoneError = document.querySelector('#phone-error');
-  const serviceError = document.querySelector('#service-error');
-  const formStatus = document.querySelector('#form-status');
-
-  if (!repairForm) return;
-
-  function setFieldError(input, errorEl, message) {
-    if (!input || !errorEl) return;
-    input.classList.add('has-error');
-    input.setAttribute('aria-invalid', 'true');
-    errorEl.textContent = message;
-  }
-
-  function clearFieldError(input, errorEl) {
-    if (!input || !errorEl) return;
-    input.classList.remove('has-error');
-    input.removeAttribute('aria-invalid');
-    errorEl.textContent = '';
-  }
-
-  function checkFormStatus() {
-    if (!formStatus) return;
-    const hasAnyError = repairForm.querySelector('.has-error');
-    if (!hasAnyError && formStatus.classList.contains('error')) {
-      formStatus.textContent = '';
-      formStatus.className = 'form-status';
-    }
-  }
-
-  // Clear errors dynamically on user input
-  if (nameInput) {
-    nameInput.addEventListener('input', () => {
-      if (nameInput.value.trim()) {
-        clearFieldError(nameInput, nameError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  if (phoneInput) {
-    phoneInput.addEventListener('input', () => {
-      if (phoneInput.value.trim()) {
-        clearFieldError(phoneInput, phoneError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  if (serviceSelect) {
-    serviceSelect.addEventListener('change', () => {
-      if (serviceSelect.value) {
-        clearFieldError(serviceSelect, serviceError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  repairForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const name = String(nameInput ? nameInput.value : '').trim();
-    const phone = String(phoneInput ? phoneInput.value : '').trim();
-    const service = String(serviceSelect ? serviceSelect.value : '').trim();
-    const notes = String(notesInput ? notesInput.value : '').trim();
-
-    let hasErrors = false;
-    let firstInvalidField = null;
-
-    if (!name) {
-      setFieldError(nameInput, nameError, 'Please enter your name.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = nameInput;
-    } else {
-      clearFieldError(nameInput, nameError);
-    }
-
-    if (!phone) {
-      setFieldError(phoneInput, phoneError, 'Please enter your phone number.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = phoneInput;
-    } else {
-      clearFieldError(phoneInput, phoneError);
-    }
-
-    if (!service) {
-      setFieldError(serviceSelect, serviceError, 'Please select a service.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = serviceSelect;
-    } else {
-      clearFieldError(serviceSelect, serviceError);
-    }
-
-    if (hasErrors) {
-      if (formStatus) {
-        formStatus.className = 'form-status error';
-        formStatus.textContent = 'Please fill out all required fields marked below.';
-      }
-      if (firstInvalidField) {
-        firstInvalidField.focus();
-      }
-      return;
-    }
-
-    // All fields are valid
-    if (formStatus) {
-      formStatus.className = 'form-status success';
-      formStatus.textContent =
-        'Your message is ready in WhatsApp. Please tap Send there to contact the workshop.';
-    }
-
-    const messageLines = [
-      'Hello Wheelhouse! I would like to enquire about a bike repair.',
-      '',
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      `Service: ${service}`,
-      notes ? `Description: ${notes}` : '',
-      '',
-      'Please let me know the next steps. Thank you!'
-    ].filter((line, idx, arr) => line || (idx > 0 && arr[idx - 1] !== ''));
-
-    const message = messageLines.join('\n');
-    const url = `https://wa.me/${CONTACT.whatsappInternational}?text=${encodeURIComponent(message)}`;
-
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!popup) {
-      window.location.href = url;
-    }
-  });
-}
-
-// --------------------------------------------------------------------------
 // 5. Hero Image Offline Fallback Handler
 // --------------------------------------------------------------------------
 function initHeroFallback() {
   const heroPhoto = document.querySelector('.hero-photo');
   if (!heroPhoto) return;
 
-  heroPhoto.addEventListener('error', () => {
+  const showFallback = () => {
     heroPhoto.style.display = 'none';
-  });
+  };
+  heroPhoto.addEventListener('error', showFallback);
+  if (heroPhoto.complete && heroPhoto.naturalWidth === 0) showFallback();
 }
 
 // --------------------------------------------------------------------------
@@ -405,7 +234,7 @@ function init() {
   initNavigation();
   initServiceFilter();
   initServicePreselection();
-  initRepairForm();
+  initRepairForm(CONTACT);
   initHeroFallback();
   initYear();
   initBackToTop();
@@ -416,19 +245,3 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
-
-// ==========================================================================
-// Preserved Starter Sections for Future Applied JavaScript Modules
-// ==========================================================================
-
-// === SECTION 1: Common questions accordion ===
-// Each .faq-trigger should expand and collapse its paired .faq-body when clicked.
-
-// === SECTION 2: Service request tracker ===
-// When the booking form is submitted, add the customer's name and request
-// to the list below the form. Prevent the page from refreshing on submit.
-
-// === SECTION 3: Contact form ===
-// Validate the contact form before submission.
-// Show a success message when all fields are correctly filled in.
-// If a required field is missing, tell the user what needs to be fixed.
