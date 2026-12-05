@@ -87,6 +87,10 @@ function initServiceFilter() {
         btn.setAttribute('aria-pressed', 'false');
       });
 
+      if (resetBtn) {
+        resetBtn.hidden = true;
+      }
+
       if (filterNote) {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
@@ -112,6 +116,10 @@ function initServiceFilter() {
     problemButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', btn === clickedButton ? 'true' : 'false');
     });
+
+    if (resetBtn) {
+      resetBtn.hidden = false;
+    }
 
     if (filterNote) {
       filterNote.hidden = false;
