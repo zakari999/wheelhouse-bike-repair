@@ -352,9 +352,15 @@ function initHeroFallback() {
   const heroPhoto = document.querySelector('.hero-photo');
   if (!heroPhoto) return;
 
-  heroPhoto.addEventListener('error', () => {
+  function hidePhoto() {
     heroPhoto.style.display = 'none';
-  });
+  }
+
+  heroPhoto.addEventListener('error', hidePhoto);
+
+  if (heroPhoto.complete && heroPhoto.naturalWidth === 0) {
+    hidePhoto();
+  }
 }
 
 // --------------------------------------------------------------------------
