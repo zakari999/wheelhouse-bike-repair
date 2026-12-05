@@ -338,9 +338,14 @@ function initRepairForm() {
     const message = messageLines.join('\n');
     const url = `https://wa.me/${CONTACT.whatsappInternational}?text=${encodeURIComponent(message)}`;
 
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!popup) {
-      window.location.href = url;
+    const popup = window.open(url, '_blank');
+    if (popup === null) {
+      if (formStatus) {
+        formStatus.className = 'form-status error';
+        formStatus.textContent = 'WhatsApp did not open. Please allow pop-ups and try again.';
+      }
+    } else {
+      popup.opener = null;
     }
   });
 }
