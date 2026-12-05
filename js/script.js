@@ -399,6 +399,114 @@ function initBackToTop() {
 }
 
 // --------------------------------------------------------------------------
+// 8. Quote Estimator
+// --------------------------------------------------------------------------
+function getChosenServices(checkboxes) {
+  const chosen = [];
+  for (let i = 0; i < checkboxes.length; i++) {
+    if (checkboxes[i].checked) {
+      chosen.push(checkboxes[i]);
+    }
+  }
+  return chosen;
+}
+
+function isServiceChosen(chosen, serviceName) {
+  for (let i = 0; i < chosen.length; i++) {
+    if (chosen[i].value === serviceName) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function calculateTotal(chosen) {
+  const hasTyreReplacement = isServiceChosen(chosen, 'Tyre & tube replacement');
+  let total = 0;
+
+  for (let i = 0; i < chosen.length; i++) {
+    const serviceName = chosen[i].value;
+    const price = Number(chosen[i].dataset.price);
+
+    if (serviceName === 'Puncture repair' && hasTyreReplacement) {
+      continue;
+    }
+
+    total = total + price;
+  }
+
+  return total;
+}
+
+function getEstimateNote(chosen) {
+  let note = '';
+
+  if (
+    isServiceChosen(chosen, 'Puncture repair') &&
+    isServiceChosen(chosen, 'Tyre & tube replacement')
+  ) {
+    note = note + 'Puncture repair is not counted, because a new tube replaces the patch. ';
+  }
+
+  if (isServiceChosen(chosen, 'Full bike rebuild') && chosen.length > 1) {
+    note =
+      note + 'A full rebuild usually covers the other work. Kwame will confirm what is needed.';
+  }
+
+  return note.trim();
+}
+
+function initQuoteEstimator() {
+  const checkboxes = document.querySelectorAll('input[name="estimate-service"]');
+  const totalText = document.querySelector('#estimate-total');
+  const summaryText = document.querySelector('#estimate-summary');
+  const applyButton = document.querySelector('#estimate-apply');
+
+  if (checkboxes.length === 0) {
+    return;
+  }
+
+  function updateEstimate() {
+    const chosen = getChosenServices(checkboxes);
+    const total = calculateTotal(chosen);
+
+    totalText.textContent = 'GH₵ ' + total;
+
+    if (chosen.length === 0) {
+      summaryText.textContent = 'Tick at least one repair to see a starting price.';
+      applyButton.disabled = true;
+      return;
+    }
+
+    let repairWord = 'repairs';
+    if (chosen.length === 1) {
+      repairWord = 'repair';
+    }
+
+    let summary =
+      'Starting from GH₵ ' +
+      total +
+      ' for ' +
+      chosen.length +
+      ' ' +
+      repairWord +
+      '. The final price is confirmed after inspection.';
+
+    const note = getEstimateNote(chosen);
+    if (note !== '') {
+      summary = summary + ' ' + note;
+    }
+
+    summaryText.textContent = summary;
+    applyButton.disabled = false;
+  }
+
+  for (let i = 0; i < checkboxes.length; i++) {
+    checkboxes[i].addEventListener('change', updateEstimate);
+  }
+}
+
+// --------------------------------------------------------------------------
 // Initialize All Behaviors
 // --------------------------------------------------------------------------
 function init() {
@@ -409,6 +517,7 @@ function init() {
   initHeroFallback();
   initYear();
   initBackToTop();
+  initQuoteEstimator();
 }
 
 if (document.readyState === 'loading') {
