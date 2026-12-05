@@ -304,6 +304,12 @@ function initRepairForm() {
   const timeInput = document.querySelector('#dropoff-time');
   const dateError = document.querySelector('#date-error');
   const timeError = document.querySelector('#time-error');
+  const summary = document.querySelector('#enquiry-summary');
+  const summaryWhatsapp = document.querySelector('#summary-whatsapp');
+  const summaryCopy = document.querySelector('#summary-copy');
+  const summaryEmail = document.querySelector('#summary-email');
+  const summaryStatus = document.querySelector('#summary-status');
+  let currentMessage = '';
 
   if (!repairForm) return;
 
@@ -453,12 +459,6 @@ function initRepairForm() {
     }
 
     // All fields are valid
-    if (formStatus) {
-      formStatus.className = 'form-status success';
-      formStatus.textContent =
-        'Your message is ready in WhatsApp. Please tap Send there to contact the workshop.';
-    }
-
     const timeLabel = timeInput.options[timeInput.selectedIndex].text;
 
     let message = 'Hello Wheelhouse! I would like to enquire about a bike repair.\n\n';
@@ -471,18 +471,59 @@ function initRepairForm() {
     }
     message = message + '\nPlease let me know the next steps. Thank you!';
 
-    const url =
+    const whatsappUrl =
       'https://wa.me/' + CONTACT.whatsappInternational + '?text=' + encodeURIComponent(message);
+    const emailUrl =
+      'mailto:' +
+      CONTACT.email +
+      '?subject=' +
+      encodeURIComponent('Bike repair enquiry') +
+      '&body=' +
+      encodeURIComponent(message);
 
-    const popup = window.open(url, '_blank');
+    currentMessage = message;
+    summaryWhatsapp.href = whatsappUrl;
+    summaryEmail.href = emailUrl;
+    summaryStatus.textContent = '';
+    summary.hidden = false;
+
+    if (formStatus) {
+      formStatus.className = 'form-status success';
+      formStatus.textContent =
+        'Your enquiry is ready but not sent yet. Use WhatsApp, copy or email below.';
+    }
+
+    const popup = window.open(whatsappUrl, '_blank');
     if (popup === null) {
-      if (formStatus) {
-        formStatus.className = 'form-status error';
-        formStatus.textContent = 'WhatsApp did not open. Please allow pop-ups and try again.';
-      }
+      summaryStatus.textContent =
+        'WhatsApp did not open automatically. Use the Open WhatsApp button.';
     } else {
       popup.opener = null;
     }
+  });
+
+  summaryCopy.addEventListener('click', function () {
+    if (!navigator.clipboard) {
+      summaryStatus.textContent = 'Copying is not available. Please use WhatsApp or email.';
+      return;
+    }
+
+    navigator.clipboard
+      .writeText(currentMessage)
+      .then(function () {
+        summaryStatus.textContent = 'Message copied. Paste it into WhatsApp, SMS or email.';
+      })
+      .catch(function () {
+        summaryStatus.textContent = 'Copying did not work. Please use WhatsApp or email.';
+      });
+  });
+
+  repairForm.addEventListener('input', function () {
+    summary.hidden = true;
+  });
+
+  repairForm.addEventListener('change', function () {
+    summary.hidden = true;
   });
 }
 
