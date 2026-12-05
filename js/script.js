@@ -59,6 +59,7 @@ function initServiceFilter() {
   const serviceCards = [...document.querySelectorAll('.service-card')];
   const filterNote = document.querySelector('#filter-note');
   const resetBtn = document.querySelector('#reset-services');
+  let noteTimer = null;
 
   if (!problemButtons.length || !serviceCards.length) return;
 
@@ -70,6 +71,8 @@ function initServiceFilter() {
   };
 
   function applyFilter(category, clickedButton) {
+    clearTimeout(noteTimer);
+
     const isCurrentlyActive =
       clickedButton && clickedButton.getAttribute('aria-pressed') === 'true';
 
@@ -84,14 +87,16 @@ function initServiceFilter() {
         btn.setAttribute('aria-pressed', 'false');
       });
 
+      if (resetBtn) {
+        resetBtn.hidden = true;
+      }
+
       if (filterNote) {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
         // Hide after short duration or keep clear
-        setTimeout(() => {
-          if (!document.querySelector('.problem-card[aria-pressed="true"]')) {
-            filterNote.hidden = true;
-          }
+        noteTimer = setTimeout(function () {
+          filterNote.hidden = true;
         }, 3000);
       }
       return;
@@ -111,6 +116,10 @@ function initServiceFilter() {
     problemButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', btn === clickedButton ? 'true' : 'false');
     });
+
+    if (resetBtn) {
+      resetBtn.hidden = false;
+    }
 
     if (filterNote) {
       filterNote.hidden = false;
@@ -174,8 +183,9 @@ function initServiceFilter() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       applyFilter('all', null);
-      if (problemButtons.length > 0) {
-        problemButtons[0].focus();
+      const servicesTitle = document.querySelector('#services-title');
+      if (servicesTitle) {
+        servicesTitle.focus({ preventScroll: true });
       }
     });
   }
