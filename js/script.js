@@ -186,7 +186,7 @@ function initServiceFilter() {
 // --------------------------------------------------------------------------
 function initServicePreselection() {
   const serviceSelect = document.querySelector('#service-select');
-  const serviceLinks = document.querySelectorAll('.service-link');
+  const serviceLinks = document.querySelectorAll('a[data-service]');
 
   if (!serviceSelect || !serviceLinks.length) return;
 
