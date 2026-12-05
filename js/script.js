@@ -175,8 +175,9 @@ function initServiceFilter() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       applyFilter('all', null);
-      if (problemButtons.length > 0) {
-        problemButtons[0].focus();
+      const servicesTitle = document.querySelector('#services-title');
+      if (servicesTitle) {
+        servicesTitle.focus({ preventScroll: true });
       }
     });
   }
