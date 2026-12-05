@@ -207,6 +207,89 @@ function initServicePreselection() {
 // --------------------------------------------------------------------------
 // 4. Repair Request Form (Accessible Validation & WhatsApp Generator)
 // --------------------------------------------------------------------------
+function isValidGhanaPhone(phone) {
+  let number = phone.replaceAll(' ', '');
+  number = number.replaceAll('-', '');
+
+  if (number.startsWith('+233')) {
+    number = number.slice(4);
+    if (number.startsWith('0') === false) {
+      number = '0' + number;
+    }
+  }
+
+  if (number.length !== 10) {
+    return false;
+  }
+
+  if (number[0] !== '0') {
+    return false;
+  }
+
+  const secondDigit = number[1];
+  if (secondDigit !== '2' && secondDigit !== '3' && secondDigit !== '5') {
+    return false;
+  }
+
+  for (let i = 0; i < number.length; i++) {
+    const character = number[i];
+    if (character < '0' || character > '9') {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  let month = today.getMonth() + 1;
+  let day = today.getDate();
+
+  if (month < 10) {
+    month = '0' + month;
+  }
+  if (day < 10) {
+    day = '0' + day;
+  }
+
+  return year + '-' + month + '-' + day;
+}
+
+function getDateError(dateValue) {
+  if (dateValue === '') {
+    return 'Please choose a drop-off date.';
+  }
+
+  if (dateValue < getTodayDate()) {
+    return 'Please choose today or a later date.';
+  }
+
+  const chosenDate = new Date(dateValue + 'T12:00:00');
+  if (chosenDate.getDay() === 0) {
+    return 'We are closed on Sundays. Please choose Monday to Saturday.';
+  }
+
+  return '';
+}
+
+function getTimeError(dateValue, timeValue) {
+  if (timeValue === '') {
+    return 'Please choose a drop-off time.';
+  }
+
+  if (dateValue === getTodayDate()) {
+    const chosenHour = Number(timeValue.split(':')[0]);
+    const currentHour = new Date().getHours();
+    if (chosenHour <= currentHour) {
+      return 'That time has already passed. Please choose a later time.';
+    }
+  }
+
+  return '';
+}
+
 function initRepairForm() {
   const repairForm = document.querySelector('#repair-form');
   const nameInput = document.querySelector('#customer-name');
@@ -217,8 +300,20 @@ function initRepairForm() {
   const phoneError = document.querySelector('#phone-error');
   const serviceError = document.querySelector('#service-error');
   const formStatus = document.querySelector('#form-status');
+  const dateInput = document.querySelector('#dropoff-date');
+  const timeInput = document.querySelector('#dropoff-time');
+  const dateError = document.querySelector('#date-error');
+  const timeError = document.querySelector('#time-error');
+  const summary = document.querySelector('#enquiry-summary');
+  const summaryWhatsapp = document.querySelector('#summary-whatsapp');
+  const summaryCopy = document.querySelector('#summary-copy');
+  const summaryEmail = document.querySelector('#summary-email');
+  const summaryStatus = document.querySelector('#summary-status');
+  let currentMessage = '';
 
   if (!repairForm) return;
+
+  dateInput.min = getTodayDate();
 
   function setFieldError(input, errorEl, message) {
     if (!input || !errorEl) return;
@@ -271,6 +366,20 @@ function initRepairForm() {
     });
   }
 
+  dateInput.addEventListener('change', function () {
+    if (dateInput.value !== '') {
+      clearFieldError(dateInput, dateError);
+      checkFormStatus();
+    }
+  });
+
+  timeInput.addEventListener('change', function () {
+    if (timeInput.value !== '') {
+      clearFieldError(timeInput, timeError);
+      checkFormStatus();
+    }
+  });
+
   repairForm.addEventListener('submit', (event) => {
     event.preventDefault();
 
@@ -278,6 +387,8 @@ function initRepairForm() {
     const phone = String(phoneInput ? phoneInput.value : '').trim();
     const service = String(serviceSelect ? serviceSelect.value : '').trim();
     const notes = String(notesInput ? notesInput.value : '').trim();
+    const dropoffDate = dateInput.value;
+    const dropoffTime = timeInput.value;
 
     let hasErrors = false;
     let firstInvalidField = null;
@@ -290,10 +401,18 @@ function initRepairForm() {
       clearFieldError(nameInput, nameError);
     }
 
-    if (!phone) {
+    if (phone === '') {
       setFieldError(phoneInput, phoneError, 'Please enter your phone number.');
       hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = phoneInput;
+      if (firstInvalidField === null) {
+        firstInvalidField = phoneInput;
+      }
+    } else if (isValidGhanaPhone(phone) === false) {
+      setFieldError(phoneInput, phoneError, 'Enter a Ghana phone number, such as 0244 123 456.');
+      hasErrors = true;
+      if (firstInvalidField === null) {
+        firstInvalidField = phoneInput;
+      }
     } else {
       clearFieldError(phoneInput, phoneError);
     }
@@ -304,6 +423,28 @@ function initRepairForm() {
       if (!firstInvalidField) firstInvalidField = serviceSelect;
     } else {
       clearFieldError(serviceSelect, serviceError);
+    }
+
+    const dateMessage = getDateError(dropoffDate);
+    if (dateMessage !== '') {
+      setFieldError(dateInput, dateError, dateMessage);
+      hasErrors = true;
+      if (firstInvalidField === null) {
+        firstInvalidField = dateInput;
+      }
+    } else {
+      clearFieldError(dateInput, dateError);
+    }
+
+    const timeMessage = getTimeError(dropoffDate, dropoffTime);
+    if (timeMessage !== '') {
+      setFieldError(timeInput, timeError, timeMessage);
+      hasErrors = true;
+      if (firstInvalidField === null) {
+        firstInvalidField = timeInput;
+      }
+    } else {
+      clearFieldError(timeInput, timeError);
     }
 
     if (hasErrors) {
@@ -318,30 +459,71 @@ function initRepairForm() {
     }
 
     // All fields are valid
+    const timeLabel = timeInput.options[timeInput.selectedIndex].text;
+
+    let message = 'Hello Wheelhouse! I would like to enquire about a bike repair.\n\n';
+    message = message + 'Name: ' + name + '\n';
+    message = message + 'Phone: ' + phone + '\n';
+    message = message + 'Service: ' + service + '\n';
+    message = message + 'Preferred drop-off: ' + dropoffDate + ' at ' + timeLabel + '\n';
+    if (notes !== '') {
+      message = message + 'Description: ' + notes + '\n';
+    }
+    message = message + '\nPlease let me know the next steps. Thank you!';
+
+    const whatsappUrl =
+      'https://wa.me/' + CONTACT.whatsappInternational + '?text=' + encodeURIComponent(message);
+    const emailUrl =
+      'mailto:' +
+      CONTACT.email +
+      '?subject=' +
+      encodeURIComponent('Bike repair enquiry') +
+      '&body=' +
+      encodeURIComponent(message);
+
+    currentMessage = message;
+    summaryWhatsapp.href = whatsappUrl;
+    summaryEmail.href = emailUrl;
+    summaryStatus.textContent = '';
+    summary.hidden = false;
+
     if (formStatus) {
       formStatus.className = 'form-status success';
       formStatus.textContent =
-        'Your message is ready in WhatsApp. Please tap Send there to contact the workshop.';
+        'Your enquiry is ready but not sent yet. Use WhatsApp, copy or email below.';
     }
 
-    const messageLines = [
-      'Hello Wheelhouse! I would like to enquire about a bike repair.',
-      '',
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      `Service: ${service}`,
-      notes ? `Description: ${notes}` : '',
-      '',
-      'Please let me know the next steps. Thank you!'
-    ].filter((line, idx, arr) => line || (idx > 0 && arr[idx - 1] !== ''));
-
-    const message = messageLines.join('\n');
-    const url = `https://wa.me/${CONTACT.whatsappInternational}?text=${encodeURIComponent(message)}`;
-
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!popup) {
-      window.location.href = url;
+    const popup = window.open(whatsappUrl, '_blank');
+    if (popup === null) {
+      summaryStatus.textContent =
+        'WhatsApp did not open automatically. Use the Open WhatsApp button.';
+    } else {
+      popup.opener = null;
     }
+  });
+
+  summaryCopy.addEventListener('click', function () {
+    if (!navigator.clipboard) {
+      summaryStatus.textContent = 'Copying is not available. Please use WhatsApp or email.';
+      return;
+    }
+
+    navigator.clipboard
+      .writeText(currentMessage)
+      .then(function () {
+        summaryStatus.textContent = 'Message copied. Paste it into WhatsApp, SMS or email.';
+      })
+      .catch(function () {
+        summaryStatus.textContent = 'Copying did not work. Please use WhatsApp or email.';
+      });
+  });
+
+  repairForm.addEventListener('input', function () {
+    summary.hidden = true;
+  });
+
+  repairForm.addEventListener('change', function () {
+    summary.hidden = true;
   });
 }
 
