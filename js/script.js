@@ -49,6 +49,19 @@ function initNavigation() {
       setMenuState(false);
     }
   });
+
+  // Close when keyboard focus leaves the header
+  if (header) {
+    header.addEventListener('focusout', function (event) {
+      const newFocus = event.relatedTarget;
+      if (newFocus === null) {
+        return;
+      }
+      if (mainNav.classList.contains('is-open') && header.contains(newFocus) === false) {
+        setMenuState(false);
+      }
+    });
+  }
 }
 
 // --------------------------------------------------------------------------
