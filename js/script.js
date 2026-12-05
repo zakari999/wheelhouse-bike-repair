@@ -207,6 +207,40 @@ function initServicePreselection() {
 // --------------------------------------------------------------------------
 // 4. Repair Request Form (Accessible Validation & WhatsApp Generator)
 // --------------------------------------------------------------------------
+function isValidGhanaPhone(phone) {
+  let number = phone.replaceAll(' ', '');
+  number = number.replaceAll('-', '');
+
+  if (number.startsWith('+233')) {
+    number = number.slice(4);
+    if (number.startsWith('0') === false) {
+      number = '0' + number;
+    }
+  }
+
+  if (number.length !== 10) {
+    return false;
+  }
+
+  if (number[0] !== '0') {
+    return false;
+  }
+
+  const secondDigit = number[1];
+  if (secondDigit !== '2' && secondDigit !== '3' && secondDigit !== '5') {
+    return false;
+  }
+
+  for (let i = 0; i < number.length; i++) {
+    const character = number[i];
+    if (character < '0' || character > '9') {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 function initRepairForm() {
   const repairForm = document.querySelector('#repair-form');
   const nameInput = document.querySelector('#customer-name');
@@ -290,10 +324,18 @@ function initRepairForm() {
       clearFieldError(nameInput, nameError);
     }
 
-    if (!phone) {
+    if (phone === '') {
       setFieldError(phoneInput, phoneError, 'Please enter your phone number.');
       hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = phoneInput;
+      if (firstInvalidField === null) {
+        firstInvalidField = phoneInput;
+      }
+    } else if (isValidGhanaPhone(phone) === false) {
+      setFieldError(phoneInput, phoneError, 'Enter a Ghana phone number, such as 0244 123 456.');
+      hasErrors = true;
+      if (firstInvalidField === null) {
+        firstInvalidField = phoneInput;
+      }
     } else {
       clearFieldError(phoneInput, phoneError);
     }
