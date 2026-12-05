@@ -59,6 +59,7 @@ function initServiceFilter() {
   const serviceCards = [...document.querySelectorAll('.service-card')];
   const filterNote = document.querySelector('#filter-note');
   const resetBtn = document.querySelector('#reset-services');
+  let noteTimer = null;
 
   if (!problemButtons.length || !serviceCards.length) return;
 
@@ -70,6 +71,8 @@ function initServiceFilter() {
   };
 
   function applyFilter(category, clickedButton) {
+    clearTimeout(noteTimer);
+
     const isCurrentlyActive =
       clickedButton && clickedButton.getAttribute('aria-pressed') === 'true';
 
@@ -88,10 +91,8 @@ function initServiceFilter() {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
         // Hide after short duration or keep clear
-        setTimeout(() => {
-          if (!document.querySelector('.problem-card[aria-pressed="true"]')) {
-            filterNote.hidden = true;
-          }
+        noteTimer = setTimeout(function () {
+          filterNote.hidden = true;
         }, 3000);
       }
       return;
