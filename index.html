@@ -1020,6 +1020,29 @@
 
               <div id="form-status" class="form-status" role="alert" aria-live="polite"></div>
             </form>
+
+            <section
+              id="enquiry-summary"
+              class="enquiry-summary"
+              aria-labelledby="enquiry-summary-title"
+              hidden
+            >
+              <h4 id="enquiry-summary-title">Your enquiry is ready</h4>
+              <p>It has not been sent yet. Choose how you want to send it to the workshop.</p>
+              <div class="enquiry-actions">
+                <a
+                  id="summary-whatsapp"
+                  class="btn btn-dark"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open WhatsApp</a
+                >
+                <button id="summary-copy" class="btn btn-dark" type="button">Copy message</button>
+                <a id="summary-email" class="btn btn-dark" href="#">Send by email</a>
+              </div>
+              <p id="summary-status" class="summary-status" role="status" aria-live="polite"></p>
+            </section>
           </div>
         </div>
       </section>
