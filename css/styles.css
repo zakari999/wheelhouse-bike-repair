@@ -617,6 +617,9 @@ textarea:focus-visible {
   font-size: 14px;
   font-weight: 800;
 }
+.text-button[hidden] {
+  display: none;
+}
 .text-button .icon,
 .text-link .icon {
   width: 17px;
