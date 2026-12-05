@@ -596,6 +596,113 @@
         </div>
       </section>
 
+      <!-- Quote Estimator Section -->
+      <section class="section estimator-section" id="estimate" aria-labelledby="estimate-title">
+        <div class="container booking-grid">
+          <div class="booking-copy">
+            <span class="section-kicker">PLAN YOUR REPAIR</span>
+            <h2 id="estimate-title">Need more than<br /><em>one repair?</em></h2>
+            <p>
+              Tick everything your bike needs to see a combined starting price. Kwame confirms the
+              final quote after inspecting your bike.
+            </p>
+          </div>
+
+          <div class="form-card">
+            <fieldset class="estimator-options">
+              <legend class="form-title"><h3>Quote estimator</h3></legend>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Basic tune-up"
+                  data-price="80"
+                />
+                <span>Basic tune-up</span>
+                <strong>GH&#8373; 80</strong>
+              </label>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Tyre &amp; tube replacement"
+                  data-price="75"
+                />
+                <span>Tyre &amp; tube replacement</span>
+                <strong>GH&#8373; 75</strong>
+              </label>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Brake overhaul"
+                  data-price="140"
+                />
+                <span>Brake overhaul</span>
+                <strong>GH&#8373; 140</strong>
+              </label>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Gear system overhaul"
+                  data-price="170"
+                />
+                <span>Gear system overhaul</span>
+                <strong>GH&#8373; 170</strong>
+              </label>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Full bike rebuild"
+                  data-price="400"
+                />
+                <span>Full bike rebuild</span>
+                <strong>GH&#8373; 400</strong>
+              </label>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Puncture repair"
+                  data-price="30"
+                />
+                <span>Puncture repair</span>
+                <strong>GH&#8373; 30</strong>
+              </label>
+              <label class="estimator-option">
+                <input
+                  type="checkbox"
+                  name="estimate-service"
+                  value="Chain replacement"
+                  data-price="90"
+                />
+                <span>Chain replacement</span>
+                <strong>GH&#8373; 90</strong>
+              </label>
+            </fieldset>
+
+            <p class="estimator-fineprint">Custom builds and upgrades are priced on request.</p>
+
+            <div class="estimator-total">
+              <span class="small-label">STARTING FROM</span>
+              <strong id="estimate-total">GH&#8373; 0</strong>
+            </div>
+            <p id="estimate-summary" class="estimator-summary" role="status" aria-live="polite">
+              Tick at least one repair to see a starting price.
+            </p>
+
+            <button id="estimate-apply" class="btn btn-dark" type="button" disabled>
+              Add to my repair request
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-arrow" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- Common Repairs Guide Section -->
       <section
         class="section repairs-guide-section"
