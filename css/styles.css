@@ -809,6 +809,62 @@ textarea:focus-visible {
   margin: 0 0 21px;
 }
 
+/* Quote Estimator Section */
+.estimator-section {
+  background: #eef1e6;
+}
+.estimator-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.estimator-options legend {
+  padding: 0;
+}
+.estimator-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e3e9de;
+  color: #1b382c;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.estimator-option input {
+  width: 20px;
+  height: 20px;
+  accent-color: #1b4534;
+}
+.estimator-option strong {
+  margin-left: auto;
+}
+.estimator-fineprint {
+  color: #465a4c;
+  font-size: 13px;
+  margin: 14px 0 22px;
+}
+.estimator-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.estimator-total strong {
+  font-size: 30px;
+  color: var(--ink);
+}
+.estimator-summary {
+  color: #3d5044;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 22px;
+}
+#estimate-apply:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* Common Repairs Guide Section */
 .repairs-guide-section {
   background: #ffffff;
