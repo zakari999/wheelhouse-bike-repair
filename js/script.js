@@ -62,6 +62,14 @@ function initNavigation() {
       }
     });
   }
+
+  // Close when the screen grows to desktop width
+  const desktopScreen = window.matchMedia('(min-width: 851px)');
+  desktopScreen.addEventListener('change', function (event) {
+    if (event.matches) {
+      setMenuState(false);
+    }
+  });
 }
 
 // --------------------------------------------------------------------------
