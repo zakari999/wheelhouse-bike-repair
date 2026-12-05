@@ -186,7 +186,7 @@ function initServiceFilter() {
 // --------------------------------------------------------------------------
 function initServicePreselection() {
   const serviceSelect = document.querySelector('#service-select');
-  const serviceLinks = document.querySelectorAll('.service-link');
+  const serviceLinks = document.querySelectorAll('a[data-service]');
 
   if (!serviceSelect || !serviceLinks.length) return;
 
@@ -195,10 +195,8 @@ function initServicePreselection() {
       const targetService = link.dataset.service;
       if (targetService) {
         serviceSelect.value = targetService;
-        serviceSelect.classList.remove('has-error');
-        serviceSelect.removeAttribute('aria-invalid');
-        const serviceError = document.querySelector('#service-error');
-        if (serviceError) serviceError.textContent = '';
+        const changeEvent = new Event('change', { bubbles: true });
+        serviceSelect.dispatchEvent(changeEvent);
       }
     });
   });
