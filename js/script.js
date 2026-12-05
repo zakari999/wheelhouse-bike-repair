@@ -49,6 +49,27 @@ function initNavigation() {
       setMenuState(false);
     }
   });
+
+  // Close when keyboard focus leaves the header
+  if (header) {
+    header.addEventListener('focusout', function (event) {
+      const newFocus = event.relatedTarget;
+      if (newFocus === null) {
+        return;
+      }
+      if (mainNav.classList.contains('is-open') && header.contains(newFocus) === false) {
+        setMenuState(false);
+      }
+    });
+  }
+
+  // Close when the screen grows to desktop width
+  const desktopScreen = window.matchMedia('(min-width: 851px)');
+  desktopScreen.addEventListener('change', function (event) {
+    if (event.matches) {
+      setMenuState(false);
+    }
+  });
 }
 
 // --------------------------------------------------------------------------
