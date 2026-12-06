@@ -1,3 +1,5 @@
+import { initRepairForm } from './repair-form.js';
+
 // ==========================================================================
 // Wheelhouse Bike Repair — Interactive Behaviour & Lead Generation
 // Kumasi, Ghana | Accessible, Mobile-First JavaScript
@@ -65,25 +67,12 @@ function initNavigation() {
     }
   });
 
-  // Close when keyboard focus leaves the header
-  if (header) {
-    header.addEventListener('focusout', function (event) {
-      const newFocus = event.relatedTarget;
-      if (newFocus === null) {
-        return;
-      }
-      if (mainNav.classList.contains('is-open') && header.contains(newFocus) === false) {
-        setMenuState(false);
-      }
-    });
-  }
-
-  // Close when the screen grows to desktop width
-  const desktopScreen = window.matchMedia('(min-width: 851px)');
-  desktopScreen.addEventListener('change', function (event) {
-    if (event.matches) {
-      setMenuState(false);
-    }
+  header.addEventListener('focusout', (event) => {
+    if (event.relatedTarget === null) return;
+    if (!header.contains(event.relatedTarget)) setMenuState(false);
+  });
+  window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+    if (event.matches) setMenuState(false);
   });
 }
 
@@ -95,7 +84,10 @@ function initServiceFilter() {
   const serviceCards = [...document.querySelectorAll('.service-card')];
   const filterNote = document.querySelector('#filter-note');
   const resetBtn = document.querySelector('#reset-services');
-  let noteTimer = null;
+  const servicesSection = document.querySelector('#services');
+  const servicesHeading = document.querySelector('#services-title');
+  let noteTimer;
+  let scrollTimer;
 
   if (!problemButtons.length || !serviceCards.length) return;
 
@@ -108,7 +100,7 @@ function initServiceFilter() {
 
   function applyFilter(category, clickedButton) {
     clearTimeout(noteTimer);
-
+    clearTimeout(scrollTimer);
     const isCurrentlyActive =
       clickedButton && clickedButton.getAttribute('aria-pressed') === 'true';
 
@@ -122,17 +114,16 @@ function initServiceFilter() {
       problemButtons.forEach((btn) => {
         btn.setAttribute('aria-pressed', 'false');
       });
-
-      if (resetBtn) {
-        resetBtn.hidden = true;
-      }
+      if (resetBtn) resetBtn.hidden = true;
 
       if (filterNote) {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
         // Hide after short duration or keep clear
-        noteTimer = setTimeout(function () {
-          filterNote.hidden = true;
+        noteTimer = setTimeout(() => {
+          if (!document.querySelector('.problem-card[aria-pressed="true"]')) {
+            filterNote.hidden = true;
+          }
         }, 3000);
       }
       return;
@@ -152,10 +143,7 @@ function initServiceFilter() {
     problemButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', btn === clickedButton ? 'true' : 'false');
     });
-
-    if (resetBtn) {
-      resetBtn.hidden = false;
-    }
+    if (resetBtn) resetBtn.hidden = false;
 
     if (filterNote) {
       filterNote.hidden = false;
@@ -164,11 +152,9 @@ function initServiceFilter() {
       filterNote.textContent = `Showing ${matchCount} matching ${noun} for ${label}. Select “View all services” to see every option.`;
     }
 
-    // Scroll smoothly so both the filter status and full matching service card stay comfortably framed
-    const servicesSection = document.querySelector('#services');
     if (servicesSection) {
       const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => {
+      scrollTimer = setTimeout(() => {
         const header = document.querySelector('.site-header');
         const mobileCta = document.querySelector('.mobile-cta');
         const sectionHead = servicesSection.querySelector('.section-head');
@@ -219,10 +205,7 @@ function initServiceFilter() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       applyFilter('all', null);
-      const servicesTitle = document.querySelector('#services-title');
-      if (servicesTitle) {
-        servicesTitle.focus({ preventScroll: true });
-      }
+      servicesHeading?.focus({ preventScroll: true });
     });
   }
 }
@@ -241,344 +224,14 @@ function initServicePreselection() {
       const targetService = link.dataset.service;
       if (targetService) {
         serviceSelect.value = targetService;
-        const changeEvent = new Event('change', { bubbles: true });
-        serviceSelect.dispatchEvent(changeEvent);
+        serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        serviceSelect.classList.remove('has-error');
+        serviceSelect.removeAttribute('aria-invalid');
+        const serviceError = document.querySelector('#service-error');
+        if (serviceError) serviceError.textContent = '';
       }
     });
   });
-}
-
-// --------------------------------------------------------------------------
-// 4. Repair Request Form (Accessible Validation & WhatsApp Generator)
-// --------------------------------------------------------------------------
-function isValidGhanaPhone(phone) {
-  let number = phone.replaceAll(' ', '');
-  number = number.replaceAll('-', '');
-
-  if (number.startsWith('+233')) {
-    number = number.slice(4);
-    if (number.startsWith('0') === false) {
-      number = '0' + number;
-    }
-  }
-
-  if (number.length !== 10) {
-    return false;
-  }
-
-  if (number[0] !== '0') {
-    return false;
-  }
-
-  const secondDigit = number[1];
-  if (secondDigit !== '2' && secondDigit !== '3' && secondDigit !== '5') {
-    return false;
-  }
-
-  for (let i = 0; i < number.length; i++) {
-    const character = number[i];
-    if (character < '0' || character > '9') {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-function getTodayDate() {
-  const today = new Date();
-  const year = today.getFullYear();
-  let month = today.getMonth() + 1;
-  let day = today.getDate();
-
-  if (month < 10) {
-    month = '0' + month;
-  }
-  if (day < 10) {
-    day = '0' + day;
-  }
-
-  return year + '-' + month + '-' + day;
-}
-
-function getDateError(dateValue) {
-  if (dateValue === '') {
-    return 'Please choose a drop-off date.';
-  }
-
-  if (dateValue < getTodayDate()) {
-    return 'Please choose today or a later date.';
-  }
-
-  const chosenDate = new Date(dateValue + 'T12:00:00');
-  if (chosenDate.getDay() === 0) {
-    return 'We are closed on Sundays. Please choose Monday to Saturday.';
-  }
-
-  return '';
-}
-
-function getTimeError(dateValue, timeValue) {
-  if (timeValue === '') {
-    return 'Please choose a drop-off time.';
-  }
-
-  if (dateValue === getTodayDate()) {
-    const chosenHour = Number(timeValue.split(':')[0]);
-    const currentHour = new Date().getHours();
-    if (chosenHour <= currentHour) {
-      return 'That time has already passed. Please choose a later time.';
-    }
-  }
-
-  return '';
-}
-
-function initRepairForm() {
-  const repairForm = document.querySelector('#repair-form');
-  const nameInput = document.querySelector('#customer-name');
-  const phoneInput = document.querySelector('#customer-phone');
-  const serviceSelect = document.querySelector('#service-select');
-  const notesInput = document.querySelector('#repair-notes');
-  const nameError = document.querySelector('#name-error');
-  const phoneError = document.querySelector('#phone-error');
-  const serviceError = document.querySelector('#service-error');
-  const formStatus = document.querySelector('#form-status');
-  const dateInput = document.querySelector('#dropoff-date');
-  const timeInput = document.querySelector('#dropoff-time');
-  const dateError = document.querySelector('#date-error');
-  const timeError = document.querySelector('#time-error');
-  const summary = document.querySelector('#enquiry-summary');
-  const summaryWhatsapp = document.querySelector('#summary-whatsapp');
-  const summaryCopy = document.querySelector('#summary-copy');
-  const summaryEmail = document.querySelector('#summary-email');
-  const summaryStatus = document.querySelector('#summary-status');
-  let currentMessage = '';
-
-  if (!repairForm) return;
-
-  dateInput.min = getTodayDate();
-
-  function setFieldError(input, errorEl, message) {
-    if (!input || !errorEl) return;
-    input.classList.add('has-error');
-    input.setAttribute('aria-invalid', 'true');
-    errorEl.textContent = message;
-  }
-
-  function clearFieldError(input, errorEl) {
-    if (!input || !errorEl) return;
-    input.classList.remove('has-error');
-    input.removeAttribute('aria-invalid');
-    errorEl.textContent = '';
-  }
-
-  function checkFormStatus() {
-    if (!formStatus) return;
-    const hasAnyError = repairForm.querySelector('.has-error');
-    if (!hasAnyError && formStatus.classList.contains('error')) {
-      formStatus.textContent = '';
-      formStatus.className = 'form-status';
-    }
-  }
-
-  // Hide the summary and retire the prepared message once the form is edited
-  function invalidateSummary() {
-    if (summary.hidden) return;
-
-    summary.hidden = true;
-    currentMessage = '';
-    summaryStatus.textContent = '';
-
-    if (formStatus) {
-      formStatus.className = 'form-status';
-      formStatus.textContent =
-        'Your request has changed. Submit the form again to prepare your updated enquiry.';
-    }
-  }
-
-  // Clear errors dynamically on user input
-  if (nameInput) {
-    nameInput.addEventListener('input', () => {
-      if (nameInput.value.trim()) {
-        clearFieldError(nameInput, nameError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  if (phoneInput) {
-    phoneInput.addEventListener('input', () => {
-      if (phoneInput.value.trim()) {
-        clearFieldError(phoneInput, phoneError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  if (serviceSelect) {
-    serviceSelect.addEventListener('change', () => {
-      if (serviceSelect.value) {
-        clearFieldError(serviceSelect, serviceError);
-        checkFormStatus();
-      }
-    });
-  }
-
-  dateInput.addEventListener('change', function () {
-    if (dateInput.value !== '') {
-      clearFieldError(dateInput, dateError);
-      checkFormStatus();
-    }
-  });
-
-  timeInput.addEventListener('change', function () {
-    if (timeInput.value !== '') {
-      clearFieldError(timeInput, timeError);
-      checkFormStatus();
-    }
-  });
-
-  repairForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const name = String(nameInput ? nameInput.value : '').trim();
-    const phone = String(phoneInput ? phoneInput.value : '').trim();
-    const service = String(serviceSelect ? serviceSelect.value : '').trim();
-    const notes = String(notesInput ? notesInput.value : '').trim();
-    const dropoffDate = dateInput.value;
-    const dropoffTime = timeInput.value;
-
-    let hasErrors = false;
-    let firstInvalidField = null;
-
-    if (!name) {
-      setFieldError(nameInput, nameError, 'Please enter your name.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = nameInput;
-    } else {
-      clearFieldError(nameInput, nameError);
-    }
-
-    if (phone === '') {
-      setFieldError(phoneInput, phoneError, 'Please enter your phone number.');
-      hasErrors = true;
-      if (firstInvalidField === null) {
-        firstInvalidField = phoneInput;
-      }
-    } else if (isValidGhanaPhone(phone) === false) {
-      setFieldError(phoneInput, phoneError, 'Enter a Ghana phone number, such as 0244 123 456.');
-      hasErrors = true;
-      if (firstInvalidField === null) {
-        firstInvalidField = phoneInput;
-      }
-    } else {
-      clearFieldError(phoneInput, phoneError);
-    }
-
-    if (!service) {
-      setFieldError(serviceSelect, serviceError, 'Please select a service.');
-      hasErrors = true;
-      if (!firstInvalidField) firstInvalidField = serviceSelect;
-    } else {
-      clearFieldError(serviceSelect, serviceError);
-    }
-
-    const dateMessage = getDateError(dropoffDate);
-    if (dateMessage !== '') {
-      setFieldError(dateInput, dateError, dateMessage);
-      hasErrors = true;
-      if (firstInvalidField === null) {
-        firstInvalidField = dateInput;
-      }
-    } else {
-      clearFieldError(dateInput, dateError);
-    }
-
-    const timeMessage = getTimeError(dropoffDate, dropoffTime);
-    if (timeMessage !== '') {
-      setFieldError(timeInput, timeError, timeMessage);
-      hasErrors = true;
-      if (firstInvalidField === null) {
-        firstInvalidField = timeInput;
-      }
-    } else {
-      clearFieldError(timeInput, timeError);
-    }
-
-    if (hasErrors) {
-      if (formStatus) {
-        formStatus.className = 'form-status error';
-        formStatus.textContent = 'Please fill out all required fields marked below.';
-      }
-      if (firstInvalidField) {
-        firstInvalidField.focus();
-      }
-      return;
-    }
-
-    // All fields are valid
-    const timeLabel = timeInput.options[timeInput.selectedIndex].text;
-
-    let message = 'Hello Wheelhouse! I would like to enquire about a bike repair.\n\n';
-    message = message + 'Name: ' + name + '\n';
-    message = message + 'Phone: ' + phone + '\n';
-    message = message + 'Service: ' + service + '\n';
-    message = message + 'Preferred drop-off: ' + dropoffDate + ' at ' + timeLabel + '\n';
-    if (notes !== '') {
-      message = message + 'Description: ' + notes + '\n';
-    }
-    message = message + '\nPlease let me know the next steps. Thank you!';
-
-    const whatsappUrl =
-      'https://wa.me/' + CONTACT.whatsappInternational + '?text=' + encodeURIComponent(message);
-    const emailUrl =
-      'mailto:' +
-      CONTACT.email +
-      '?subject=' +
-      encodeURIComponent('Bike repair enquiry') +
-      '&body=' +
-      encodeURIComponent(message);
-
-    currentMessage = message;
-    summaryWhatsapp.href = whatsappUrl;
-    summaryEmail.href = emailUrl;
-    summaryStatus.textContent = '';
-    summary.hidden = false;
-
-    if (formStatus) {
-      formStatus.className = 'form-status success';
-      formStatus.textContent =
-        'Your enquiry is ready but not sent yet. Use WhatsApp, copy or email below.';
-    }
-
-    const popup = window.open(whatsappUrl, '_blank');
-    if (popup === null) {
-      summaryStatus.textContent =
-        'WhatsApp did not open automatically. Use the Open WhatsApp button.';
-    } else {
-      popup.opener = null;
-    }
-  });
-
-  summaryCopy.addEventListener('click', function () {
-    if (!navigator.clipboard) {
-      summaryStatus.textContent = 'Copying is not available. Please use WhatsApp or email.';
-      return;
-    }
-
-    navigator.clipboard
-      .writeText(currentMessage)
-      .then(function () {
-        summaryStatus.textContent = 'Message copied. Paste it into WhatsApp, SMS or email.';
-      })
-      .catch(function () {
-        summaryStatus.textContent = 'Copying did not work. Please use WhatsApp or email.';
-      });
-  });
-
-  repairForm.addEventListener('input', invalidateSummary);
-  repairForm.addEventListener('change', invalidateSummary);
 }
 
 // --------------------------------------------------------------------------
@@ -588,15 +241,11 @@ function initHeroFallback() {
   const heroPhoto = document.querySelector('.hero-photo');
   if (!heroPhoto) return;
 
-  function hidePhoto() {
+  const showFallback = () => {
     heroPhoto.style.display = 'none';
-  }
-
-  heroPhoto.addEventListener('error', hidePhoto);
-
-  if (heroPhoto.complete && heroPhoto.naturalWidth === 0) {
-    hidePhoto();
-  }
+  };
+  heroPhoto.addEventListener('error', showFallback);
+  if (heroPhoto.complete && heroPhoto.naturalWidth === 0) showFallback();
 }
 
 // --------------------------------------------------------------------------
@@ -883,7 +532,7 @@ function init() {
   initNavigation();
   initServiceFilter();
   initServicePreselection();
-  initRepairForm();
+  initRepairForm(CONTACT);
   initHeroFallback();
   initYear();
   initBackToTop();

@@ -844,10 +844,7 @@
                   <strong>Tip:</strong> Fix loose spokes promptly before pothole hits bend the alloy
                   rim.
                 </p>
-                <a
-                  class="text-link"
-                  href="#booking"
-                  data-service="Not sure &mdash; need an inspection"
+                <a class="text-link" href="#booking" data-service="Not sure — need an inspection"
                   >Book wheel truing
                   <svg class="icon" aria-hidden="true">
                     <use href="#i-arrow" /></svg
@@ -1080,7 +1077,7 @@
                   Preferred drop-off date <span aria-hidden="true">*</span>
                   <input
                     id="dropoff-date"
-                    name="dropoff-date"
+                    name="date"
                     type="date"
                     required
                     aria-required="true"
@@ -1092,7 +1089,7 @@
                   Preferred time <span aria-hidden="true">*</span>
                   <select
                     id="dropoff-time"
-                    name="dropoff-time"
+                    name="time"
                     required
                     aria-required="true"
                     aria-describedby="time-error"
@@ -1131,16 +1128,22 @@
               </p>
 
               <div id="form-status" class="form-status" role="alert" aria-live="polite"></div>
+              <p id="draft-status" class="draft-status" role="status" aria-live="polite"></p>
+              <button id="clear-draft" class="text-button" type="button">
+                Clear form and draft
+              </button>
             </form>
-
             <section
               id="enquiry-summary"
               class="enquiry-summary"
               aria-labelledby="enquiry-summary-title"
               hidden
             >
-              <h4 id="enquiry-summary-title">Your enquiry is ready</h4>
-              <p>It has not been sent yet. Choose how you want to send it to the workshop.</p>
+              <h4 id="enquiry-summary-title" tabindex="-1">Enquiry ready</h4>
+              <p>
+                Your request is prepared. Choose a way to contact the workshop; it has not been sent
+                yet.
+              </p>
               <div class="enquiry-actions">
                 <a
                   id="summary-whatsapp"
@@ -1150,10 +1153,18 @@
                   rel="noopener noreferrer"
                   >Open WhatsApp</a
                 >
-                <button id="summary-copy" class="btn btn-dark" type="button">Copy message</button>
-                <a id="summary-email" class="btn btn-dark" href="#">Send by email</a>
+                <button id="summary-copy" class="btn btn-dark" type="button">Copy request</button>
+                <a id="summary-email" class="btn btn-dark" href="#">Open email</a>
               </div>
-              <p id="summary-status" class="summary-status" role="status" aria-live="polite"></p>
+              <p id="summary-status" role="status" aria-live="polite"></p>
+            </section>
+            <section class="request-tracker" aria-labelledby="request-tracker-title">
+              <h4 id="request-tracker-title">Prepared requests</h4>
+              <p>Saved on this device only. Prepared does not mean sent to the workshop.</p>
+              <ul id="service-request-list"></ul>
+              <button id="clear-requests" class="text-button" type="button" hidden>
+                Clear saved requests
+              </button>
             </section>
           </div>
         </div>
