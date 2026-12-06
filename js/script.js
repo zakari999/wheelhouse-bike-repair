@@ -367,6 +367,21 @@ function initRepairForm() {
     }
   }
 
+  // Hide the summary and retire the prepared message once the form is edited
+  function invalidateSummary() {
+    if (summary.hidden) return;
+
+    summary.hidden = true;
+    currentMessage = '';
+    summaryStatus.textContent = '';
+
+    if (formStatus) {
+      formStatus.className = 'form-status';
+      formStatus.textContent =
+        'Your request has changed. Submit the form again to prepare your updated enquiry.';
+    }
+  }
+
   // Clear errors dynamically on user input
   if (nameInput) {
     nameInput.addEventListener('input', () => {
@@ -547,13 +562,8 @@ function initRepairForm() {
       });
   });
 
-  repairForm.addEventListener('input', function () {
-    summary.hidden = true;
-  });
-
-  repairForm.addEventListener('change', function () {
-    summary.hidden = true;
-  });
+  repairForm.addEventListener('input', invalidateSummary);
+  repairForm.addEventListener('change', invalidateSummary);
 }
 
 // --------------------------------------------------------------------------
