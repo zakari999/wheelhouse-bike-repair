@@ -49,6 +49,13 @@ function initNavigation() {
       setMenuState(false);
     }
   });
+
+  header.addEventListener('focusout', (event) => {
+    if (!header.contains(event.relatedTarget)) setMenuState(false);
+  });
+  window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+    if (event.matches) setMenuState(false);
+  });
 }
 
 // --------------------------------------------------------------------------
