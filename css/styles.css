@@ -1260,6 +1260,45 @@ textarea.has-error:focus {
   border: 1px solid #86efac;
   display: block;
 }
+.draft-status {
+  margin: 0;
+  color: #465a4c;
+  font-size: 13px;
+}
+.draft-status:empty {
+  display: none;
+}
+.enquiry-summary,
+.request-tracker {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #dce4d6;
+}
+.enquiry-summary h4,
+.request-tracker h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.enquiry-summary p,
+.request-tracker p,
+.request-tracker li {
+  color: #3d5044;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.enquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.enquiry-actions .btn {
+  font-size: 13px;
+  padding: 12px;
+}
+.request-tracker ul {
+  padding-left: 20px;
+}
 
 /* FAQ Section */
 .faq-section {
