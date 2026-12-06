@@ -9,6 +9,21 @@ const CONTACT = {
   email: 'wheelhouse@email.com'
 };
 
+// Quote estimator rules.
+// Services listed in REBUILD_INCLUDES are already covered by a full bike rebuild,
+// so they are not added to the total when the rebuild is selected.
+// Any other service stays priced separately. Names must match the checkbox values.
+const REBUILD_SERVICE = 'Full bike rebuild';
+const REBUILD_INCLUDES = [
+  'Puncture repair',
+  'Tyre & tube replacement',
+  'Brake overhaul',
+  'Basic tune-up'
+];
+
+// Matches the generated estimate line so it can be replaced instead of duplicated.
+const ESTIMATE_LINE_PATTERN = /^Estimate: .* \(from GH₵ \d+\)$/;
+
 // --------------------------------------------------------------------------
 // 1. Mobile Navigation Menu
 // --------------------------------------------------------------------------
@@ -626,6 +641,242 @@ function initBackToTop() {
 }
 
 // --------------------------------------------------------------------------
+// 8. Quote Estimator
+// --------------------------------------------------------------------------
+function getChosenServices(checkboxes) {
+  const chosen = [];
+  for (let i = 0; i < checkboxes.length; i++) {
+    if (checkboxes[i].checked) {
+      chosen.push(checkboxes[i]);
+    }
+  }
+  return chosen;
+}
+
+function isServiceChosen(chosen, serviceName) {
+  for (let i = 0; i < chosen.length; i++) {
+    if (chosen[i].value === serviceName) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Services already covered by the full rebuild (empty when no rebuild is chosen)
+function getIncludedServices(chosen) {
+  const included = [];
+  if (isServiceChosen(chosen, REBUILD_SERVICE) === false) {
+    return included;
+  }
+
+  for (let i = 0; i < chosen.length; i++) {
+    if (REBUILD_INCLUDES.includes(chosen[i].value)) {
+      included.push(chosen[i]);
+    }
+  }
+  return included;
+}
+
+// Services that actually count towards the total
+function getBilledServices(chosen) {
+  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
+  const hasTyreReplacement = isServiceChosen(chosen, 'Tyre & tube replacement');
+  const billed = [];
+
+  for (let i = 0; i < chosen.length; i++) {
+    const serviceName = chosen[i].value;
+
+    if (hasRebuild && REBUILD_INCLUDES.includes(serviceName)) {
+      continue;
+    }
+
+    if (serviceName === 'Puncture repair' && hasTyreReplacement) {
+      continue;
+    }
+
+    billed.push(chosen[i]);
+  }
+
+  return billed;
+}
+
+function calculateTotal(chosen) {
+  const billed = getBilledServices(chosen);
+  let total = 0;
+
+  for (let i = 0; i < billed.length; i++) {
+    total = total + Number(billed[i].dataset.price);
+  }
+
+  return total;
+}
+
+function joinServiceNames(services, separator) {
+  let names = '';
+  for (let i = 0; i < services.length; i++) {
+    if (i > 0) {
+      names = names + separator;
+    }
+    names = names + services[i].value;
+  }
+  return names;
+}
+
+function getEstimateNote(chosen) {
+  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
+  const included = getIncludedServices(chosen);
+  let note = '';
+
+  if (included.length > 0) {
+    note =
+      note +
+      'The full rebuild already covers ' +
+      joinServiceNames(included, ', ') +
+      ', so ' +
+      (included.length === 1 ? 'it is' : 'they are') +
+      ' not added to the price. ';
+  }
+
+  if (
+    hasRebuild === false &&
+    isServiceChosen(chosen, 'Puncture repair') &&
+    isServiceChosen(chosen, 'Tyre & tube replacement')
+  ) {
+    note = note + 'Puncture repair is not counted, because a new tube replaces the patch. ';
+  }
+
+  if (hasRebuild) {
+    const extras = [];
+    const billed = getBilledServices(chosen);
+    for (let i = 0; i < billed.length; i++) {
+      if (billed[i].value !== REBUILD_SERVICE) {
+        extras.push(billed[i]);
+      }
+    }
+
+    if (extras.length > 0) {
+      note = note + 'Priced separately: ' + joinServiceNames(extras, ', ') + '. ';
+    }
+
+    if (chosen.length > 1) {
+      note = note + 'Kwame will confirm what is needed.';
+    }
+  }
+
+  return note.trim();
+}
+
+function getMostExpensiveService(chosen) {
+  const billed = getBilledServices(chosen);
+  const candidates = billed.length > 0 ? billed : chosen;
+  let mostExpensive = candidates[0];
+  for (let i = 1; i < candidates.length; i++) {
+    if (Number(candidates[i].dataset.price) > Number(mostExpensive.dataset.price)) {
+      mostExpensive = candidates[i];
+    }
+  }
+  return mostExpensive;
+}
+
+function getEstimateLine(chosen, total) {
+  const serviceNames = joinServiceNames(getBilledServices(chosen), ' + ');
+  return 'Estimate: ' + serviceNames + ' (from GH₵ ' + total + ')';
+}
+
+// Replace the generated estimate line in the notes, keeping anything the customer typed
+function mergeEstimateIntoNotes(currentNotes, estimateLine) {
+  const lines = currentNotes.split('\n');
+  const result = [];
+  let replaced = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (ESTIMATE_LINE_PATTERN.test(lines[i].trim())) {
+      if (replaced === false) {
+        result.push(estimateLine);
+        replaced = true;
+      }
+      continue;
+    }
+    result.push(lines[i]);
+  }
+
+  if (replaced === false) {
+    result.push(estimateLine);
+  }
+
+  return result.join('\n').trim();
+}
+
+function initQuoteEstimator() {
+  const checkboxes = document.querySelectorAll('input[name="estimate-service"]');
+  const totalText = document.querySelector('#estimate-total');
+  const summaryText = document.querySelector('#estimate-summary');
+  const applyButton = document.querySelector('#estimate-apply');
+  const serviceSelect = document.querySelector('#service-select');
+  const notesInput = document.querySelector('#repair-notes');
+
+  if (checkboxes.length === 0) {
+    return;
+  }
+
+  function updateEstimate() {
+    const chosen = getChosenServices(checkboxes);
+    const total = calculateTotal(chosen);
+
+    totalText.textContent = 'GH₵ ' + total;
+
+    if (chosen.length === 0) {
+      summaryText.textContent = 'Tick at least one repair to see a starting price.';
+      applyButton.disabled = true;
+      return;
+    }
+
+    let repairWord = 'repairs';
+    if (chosen.length === 1) {
+      repairWord = 'repair';
+    }
+
+    let summary =
+      'Starting from GH₵ ' +
+      total +
+      ' for ' +
+      chosen.length +
+      ' ' +
+      repairWord +
+      '. The final price is confirmed after inspection.';
+
+    const note = getEstimateNote(chosen);
+    if (note !== '') {
+      summary = summary + ' ' + note;
+    }
+
+    summaryText.textContent = summary;
+    applyButton.disabled = false;
+  }
+
+  for (let i = 0; i < checkboxes.length; i++) {
+    checkboxes[i].addEventListener('change', updateEstimate);
+  }
+
+  applyButton.addEventListener('click', function () {
+    const chosen = getChosenServices(checkboxes);
+    if (chosen.length === 0) {
+      return;
+    }
+
+    const mainService = getMostExpensiveService(chosen);
+    serviceSelect.value = mainService.value;
+    serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+    const estimateLine = getEstimateLine(chosen, calculateTotal(chosen));
+    notesInput.value = mergeEstimateIntoNotes(notesInput.value.trim(), estimateLine);
+    notesInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    notesInput.focus();
+  });
+}
+
+// --------------------------------------------------------------------------
 // Initialize All Behaviors
 // --------------------------------------------------------------------------
 function init() {
@@ -636,6 +887,7 @@ function init() {
   initHeroFallback();
   initYear();
   initBackToTop();
+  initQuoteEstimator();
 }
 
 if (document.readyState === 'loading') {
