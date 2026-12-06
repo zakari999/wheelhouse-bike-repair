@@ -617,6 +617,9 @@ textarea:focus-visible {
   font-size: 14px;
   font-weight: 800;
 }
+.text-button[hidden] {
+  display: none;
+}
 .text-button .icon,
 .text-link .icon {
   width: 17px;
@@ -1256,6 +1259,28 @@ textarea.has-error:focus {
   color: #1e4620;
   border: 1px solid #86efac;
   display: block;
+}
+
+/* Enquiry Summary */
+.enquiry-summary {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #dce4d6;
+}
+.enquiry-summary h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.enquiry-summary p {
+  color: #3d5044;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.enquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
 }
 
 /* FAQ Section */
