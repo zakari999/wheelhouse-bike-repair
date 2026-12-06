@@ -53,6 +53,7 @@ function initNavigation() {
   });
 
   header.addEventListener('focusout', (event) => {
+    if (event.relatedTarget === null) return;
     if (!header.contains(event.relatedTarget)) setMenuState(false);
   });
   window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
