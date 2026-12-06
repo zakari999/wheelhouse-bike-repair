@@ -9,6 +9,21 @@ const CONTACT = {
   email: 'wheelhouse@email.com'
 };
 
+// Quote estimator rules.
+// Services listed in REBUILD_INCLUDES are already covered by a full bike rebuild,
+// so they are not added to the total when the rebuild is selected.
+// Any other service stays priced separately. Names must match the checkbox values.
+const REBUILD_SERVICE = 'Full bike rebuild';
+const REBUILD_INCLUDES = [
+  'Puncture repair',
+  'Tyre & tube replacement',
+  'Brake overhaul',
+  'Basic tune-up'
+];
+
+// Matches the generated estimate line so it can be replaced instead of duplicated.
+const ESTIMATE_LINE_PATTERN = /^Estimate: .* \(from GH₵ \d+\)$/;
+
 // --------------------------------------------------------------------------
 // 1. Mobile Navigation Menu
 // --------------------------------------------------------------------------
@@ -420,61 +435,149 @@ function isServiceChosen(chosen, serviceName) {
   return false;
 }
 
-function calculateTotal(chosen) {
+// Services already covered by the full rebuild (empty when no rebuild is chosen)
+function getIncludedServices(chosen) {
+  const included = [];
+  if (isServiceChosen(chosen, REBUILD_SERVICE) === false) {
+    return included;
+  }
+
+  for (let i = 0; i < chosen.length; i++) {
+    if (REBUILD_INCLUDES.includes(chosen[i].value)) {
+      included.push(chosen[i]);
+    }
+  }
+  return included;
+}
+
+// Services that actually count towards the total
+function getBilledServices(chosen) {
+  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
   const hasTyreReplacement = isServiceChosen(chosen, 'Tyre & tube replacement');
-  let total = 0;
+  const billed = [];
 
   for (let i = 0; i < chosen.length; i++) {
     const serviceName = chosen[i].value;
-    const price = Number(chosen[i].dataset.price);
+
+    if (hasRebuild && REBUILD_INCLUDES.includes(serviceName)) {
+      continue;
+    }
 
     if (serviceName === 'Puncture repair' && hasTyreReplacement) {
       continue;
     }
 
-    total = total + price;
+    billed.push(chosen[i]);
+  }
+
+  return billed;
+}
+
+function calculateTotal(chosen) {
+  const billed = getBilledServices(chosen);
+  let total = 0;
+
+  for (let i = 0; i < billed.length; i++) {
+    total = total + Number(billed[i].dataset.price);
   }
 
   return total;
 }
 
+function joinServiceNames(services, separator) {
+  let names = '';
+  for (let i = 0; i < services.length; i++) {
+    if (i > 0) {
+      names = names + separator;
+    }
+    names = names + services[i].value;
+  }
+  return names;
+}
+
 function getEstimateNote(chosen) {
+  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
+  const included = getIncludedServices(chosen);
   let note = '';
 
+  if (included.length > 0) {
+    note =
+      note +
+      'The full rebuild already covers ' +
+      joinServiceNames(included, ', ') +
+      ', so ' +
+      (included.length === 1 ? 'it is' : 'they are') +
+      ' not added to the price. ';
+  }
+
   if (
+    hasRebuild === false &&
     isServiceChosen(chosen, 'Puncture repair') &&
     isServiceChosen(chosen, 'Tyre & tube replacement')
   ) {
     note = note + 'Puncture repair is not counted, because a new tube replaces the patch. ';
   }
 
-  if (isServiceChosen(chosen, 'Full bike rebuild') && chosen.length > 1) {
-    note =
-      note + 'A full rebuild usually covers the other work. Kwame will confirm what is needed.';
+  if (hasRebuild) {
+    const extras = [];
+    const billed = getBilledServices(chosen);
+    for (let i = 0; i < billed.length; i++) {
+      if (billed[i].value !== REBUILD_SERVICE) {
+        extras.push(billed[i]);
+      }
+    }
+
+    if (extras.length > 0) {
+      note = note + 'Priced separately: ' + joinServiceNames(extras, ', ') + '. ';
+    }
+
+    if (chosen.length > 1) {
+      note = note + 'Kwame will confirm what is needed.';
+    }
   }
 
   return note.trim();
 }
 
 function getMostExpensiveService(chosen) {
-  let mostExpensive = chosen[0];
-  for (let i = 1; i < chosen.length; i++) {
-    if (Number(chosen[i].dataset.price) > Number(mostExpensive.dataset.price)) {
-      mostExpensive = chosen[i];
+  const billed = getBilledServices(chosen);
+  const candidates = billed.length > 0 ? billed : chosen;
+  let mostExpensive = candidates[0];
+  for (let i = 1; i < candidates.length; i++) {
+    if (Number(candidates[i].dataset.price) > Number(mostExpensive.dataset.price)) {
+      mostExpensive = candidates[i];
     }
   }
   return mostExpensive;
 }
 
 function getEstimateLine(chosen, total) {
-  let serviceNames = '';
-  for (let i = 0; i < chosen.length; i++) {
-    if (i > 0) {
-      serviceNames = serviceNames + ' + ';
-    }
-    serviceNames = serviceNames + chosen[i].value;
-  }
+  const serviceNames = joinServiceNames(getBilledServices(chosen), ' + ');
   return 'Estimate: ' + serviceNames + ' (from GH₵ ' + total + ')';
+}
+
+// Replace the generated estimate line in the notes, keeping anything the customer typed
+function mergeEstimateIntoNotes(currentNotes, estimateLine) {
+  const lines = currentNotes.split('\n');
+  const result = [];
+  let replaced = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (ESTIMATE_LINE_PATTERN.test(lines[i].trim())) {
+      if (replaced === false) {
+        result.push(estimateLine);
+        replaced = true;
+      }
+      continue;
+    }
+    result.push(lines[i]);
+  }
+
+  if (replaced === false) {
+    result.push(estimateLine);
+  }
+
+  return result.join('\n').trim();
 }
 
 function initQuoteEstimator() {
@@ -539,12 +642,7 @@ function initQuoteEstimator() {
     serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
 
     const estimateLine = getEstimateLine(chosen, calculateTotal(chosen));
-    const currentNotes = notesInput.value.trim();
-    if (currentNotes === '') {
-      notesInput.value = estimateLine;
-    } else if (currentNotes.includes(estimateLine) === false) {
-      notesInput.value = currentNotes + '\n' + estimateLine;
-    }
+    notesInput.value = mergeEstimateIntoNotes(notesInput.value.trim(), estimateLine);
     notesInput.dispatchEvent(new Event('input', { bubbles: true }));
 
     notesInput.focus();
