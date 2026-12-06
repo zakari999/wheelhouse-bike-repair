@@ -59,6 +59,7 @@ function initServiceFilter() {
   const serviceCards = [...document.querySelectorAll('.service-card')];
   const filterNote = document.querySelector('#filter-note');
   const resetBtn = document.querySelector('#reset-services');
+  let noteTimer;
 
   if (!problemButtons.length || !serviceCards.length) return;
 
@@ -70,6 +71,7 @@ function initServiceFilter() {
   };
 
   function applyFilter(category, clickedButton) {
+    clearTimeout(noteTimer);
     const isCurrentlyActive =
       clickedButton && clickedButton.getAttribute('aria-pressed') === 'true';
 
@@ -83,12 +85,13 @@ function initServiceFilter() {
       problemButtons.forEach((btn) => {
         btn.setAttribute('aria-pressed', 'false');
       });
+      if (resetBtn) resetBtn.hidden = true;
 
       if (filterNote) {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
         // Hide after short duration or keep clear
-        setTimeout(() => {
+        noteTimer = setTimeout(() => {
           if (!document.querySelector('.problem-card[aria-pressed="true"]')) {
             filterNote.hidden = true;
           }
@@ -106,11 +109,11 @@ function initServiceFilter() {
       if (isMatch) matchedCards.push(card);
     });
     const matchCount = matchedCards.length;
-    const lastMatchedCard = matchedCards[matchCount - 1] || null;
 
     problemButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', btn === clickedButton ? 'true' : 'false');
     });
+    if (resetBtn) resetBtn.hidden = false;
 
     if (filterNote) {
       filterNote.hidden = false;
@@ -119,50 +122,8 @@ function initServiceFilter() {
       filterNote.textContent = `Showing ${matchCount} matching ${noun} for ${label}. Select “View all services” to see every option.`;
     }
 
-    // Scroll smoothly so both the filter status and full matching service card stay comfortably framed
-    const servicesSection = document.querySelector('#services');
-    if (servicesSection) {
-      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => {
-        const header = document.querySelector('.site-header');
-        const mobileCta = document.querySelector('.mobile-cta');
-        const sectionHead = servicesSection.querySelector('.section-head');
-        const headerHeight = header ? header.getBoundingClientRect().height : 0;
-        const ctaVisible = mobileCta && window.getComputedStyle(mobileCta).display !== 'none';
-        const ctaHeight = ctaVisible ? mobileCta.getBoundingClientRect().height : 0;
-
-        const minTop = headerHeight + 20;
-        const usableBottom = window.innerHeight - ctaHeight - 24;
-        const headTop =
-          (sectionHead || servicesSection).getBoundingClientRect().top + window.scrollY;
-        const anchorEl =
-          filterNote && !filterNote.hidden ? filterNote : matchedCards[0] || servicesSection;
-        const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
-        const resultBottom =
-          (lastMatchedCard || anchorEl).getBoundingClientRect().bottom + window.scrollY;
-
-        const idealScrollY = headTop - minTop;
-        const fitCardScrollY = resultBottom - usableBottom;
-        const maxFilterScrollY = anchorTop - minTop;
-        const targetScrollY = Math.max(
-          0,
-          Math.min(maxFilterScrollY, Math.max(idealScrollY, fitCardScrollY))
-        );
-
-        window.scrollTo({
-          top: targetScrollY,
-          behavior: isReduced ? 'auto' : 'smooth'
-        });
-
-        if (!isReduced) {
-          matchedCards.forEach((card) => {
-            card.classList.remove('filter-highlight');
-            void card.offsetWidth;
-            card.classList.add('filter-highlight');
-          });
-        }
-      }, 60);
-    }
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isReduced) matchedCards.forEach((card) => card.classList.add('filter-highlight'));
   }
 
   problemButtons.forEach((button) => {
@@ -174,9 +135,6 @@ function initServiceFilter() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       applyFilter('all', null);
-      if (problemButtons.length > 0) {
-        problemButtons[0].focus();
-      }
     });
   }
 }

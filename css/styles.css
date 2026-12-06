@@ -808,6 +808,9 @@ textarea:focus-visible {
   color: #1a4f27;
   margin: 0 0 21px;
 }
+[hidden] {
+  display: none !important;
+}
 
 /* Common Repairs Guide Section */
 .repairs-guide-section {
