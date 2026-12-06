@@ -60,6 +60,7 @@ export function initRepairForm(contact) {
   const draftStatus = form.querySelector('#draft-status');
   const clearDraft = form.querySelector('#clear-draft');
   const summary = document.querySelector('#enquiry-summary');
+  const summaryHeading = document.querySelector('#enquiry-summary-title');
   const summaryWhatsapp = document.querySelector('#summary-whatsapp');
   const summaryEmail = document.querySelector('#summary-email');
   const summaryCopy = document.querySelector('#summary-copy');
@@ -82,7 +83,7 @@ export function initRepairForm(contact) {
   }
 
   function validate(data) {
-    const phone = data.phone.replace(/\s/g, '');
+    const phone = data.phone.replace(/[\s-]/g, '');
     const day = data.date ? new Date(`${data.date}T12:00:00`) : null;
     const validDate =
       day && !Number.isNaN(day.getTime()) && day.getDay() !== 0 && data.date >= localDate();
@@ -91,7 +92,7 @@ export function initRepairForm(contact) {
     );
     const messages = {
       name: data.name ? '' : 'Please enter your name.',
-      phone: /^(?:0|\+233)[235]\d{8}$/.test(phone)
+      phone: /^(?:0|\+2330?)[235]\d{8}$/.test(phone)
         ? ''
         : 'Enter a Ghana phone number, such as 0244 123 456.',
       service: data.service ? '' : 'Please select a service.',
@@ -170,6 +171,7 @@ export function initRepairForm(contact) {
     summaryWhatsapp.href = whatsappUrl;
     summaryEmail.href = `mailto:${contact.email}?subject=${encodeURIComponent('Bike repair enquiry')}&body=${encodeURIComponent(currentMessage)}`;
     summary.hidden = false;
+    summaryHeading?.focus();
     formStatus.className = 'form-status success';
     formStatus.textContent =
       'Enquiry ready. Open WhatsApp, copy the request, or open email to send it.';
@@ -177,7 +179,10 @@ export function initRepairForm(contact) {
 
     const saved = readStored(localStorage, REQUESTS_KEY, []);
     const requests = Array.isArray(saved) ? saved : [];
-    const stored = writeStored(localStorage, REQUESTS_KEY, [...requests.slice(-19), data]);
+    const latest = requests[requests.length - 1];
+    const isDuplicate = latest && Object.keys(fields).every((key) => latest[key] === data[key]);
+    const stored =
+      isDuplicate || writeStored(localStorage, REQUESTS_KEY, [...requests.slice(-19), data]);
     if (!stored) summaryStatus.textContent = 'This request could not be saved on this device.';
     renderRequests();
     try {
