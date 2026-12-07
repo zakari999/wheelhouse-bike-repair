@@ -617,6 +617,9 @@ textarea:focus-visible {
   font-size: 14px;
   font-weight: 800;
 }
+.text-button[hidden] {
+  display: none;
+}
 .text-button .icon,
 .text-link .icon {
   width: 17px;
@@ -807,6 +810,65 @@ textarea:focus-visible {
   font-weight: 700;
   color: #1a4f27;
   margin: 0 0 21px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Quote Estimator Section */
+.estimator-section {
+  background: #eef1e6;
+}
+.estimator-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.estimator-options legend {
+  padding: 0;
+}
+.estimator-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e3e9de;
+  color: #1b382c;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.estimator-option input {
+  width: 20px;
+  height: 20px;
+  accent-color: #1b4534;
+}
+.estimator-option strong {
+  margin-left: auto;
+}
+.estimator-fineprint {
+  color: #465a4c;
+  font-size: 13px;
+  margin: 14px 0 22px;
+}
+.estimator-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.estimator-total strong {
+  font-size: 30px;
+  color: var(--ink);
+}
+.estimator-summary {
+  color: #3d5044;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 22px;
+}
+#estimate-apply:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Common Repairs Guide Section */
@@ -1256,6 +1318,45 @@ textarea.has-error:focus {
   color: #1e4620;
   border: 1px solid #86efac;
   display: block;
+}
+.draft-status {
+  margin: 0;
+  color: #465a4c;
+  font-size: 13px;
+}
+.draft-status:empty {
+  display: none;
+}
+.enquiry-summary,
+.request-tracker {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #dce4d6;
+}
+.enquiry-summary h4,
+.request-tracker h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.enquiry-summary p,
+.request-tracker p,
+.request-tracker li {
+  color: #3d5044;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.enquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.enquiry-actions .btn {
+  font-size: 13px;
+  padding: 12px;
+}
+.request-tracker ul {
+  padding-left: 20px;
 }
 
 /* FAQ Section */
