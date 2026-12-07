@@ -37,7 +37,7 @@ The layout follows a mobile-first hierarchy designed for customers searching for
 1. **Header & Hero:** Introduces the workshop immediately with Kwame's authentic photo, personal service guarantee, and direct calls to action (*Request a repair* and *Explore services*).
 2. **Trust Strip:** Reinforces reliability upfront with 4 key customer commitments (*Upfront quotes*, *Same-day basic repairs*, *All everyday bike types*, *Adum, Kumasi location*).
 3. **Problem Selector ("What's going on with your bike?"):** Positioned immediately before the services catalogue so hurried visitors can tap a symptom and filter the catalogue in one touch.
-4. **Services & Pricing Catalogue:** Displays all 6 repair offerings in structured cards with transparent starting prices and turnaround times.
+4. **Services & Pricing Catalogue:** Displays all 8 repair offerings in structured cards with transparent starting prices and turnaround times.
 5. **How It Works:** Outlines the 3-step repair process (*Tell us the problem*, *Get a clear quote*, *Get rolling again*), reinforcing transparency.
 6. **About Wheelhouse:** Introduces Kwame's background, workshop ethos, and visual certification stamp (*Est. 2019, Adum, Kumasi*).
 7. **Repair Request Form & Direct Contact:** Provides an accessible enquiry form generating pre-filled WhatsApp messages, alongside direct phone calling and workshop hours.
@@ -165,7 +165,7 @@ The feature provides **4 symptom-based problem filters** plus a dedicated **"Vie
 2. **Brake Trouble:** Squeaking or weak stops (`data-filter="brakes"`) — filters directly to **Brake Overhaul**.
 3. **Slipping Gears:** Shifting & drivetrain (`data-filter="gears"`) — filters directly to **Gear System Overhaul**.
 4. **Just Needs a Tune-Up:** General maintenance (`data-filter="tuneup"`) — filters directly to **Basic Tune-Up**.
-5. **View All Services:** Reset action (`#reset-services`) — restores all 6 workshop services.
+5. **View All Services:** Reset action (`#reset-services`) — restores all 8 workshop services.
 
 *(Full Bike Rebuild and Custom Builds & Upgrades remain immediately accessible in the complete catalogue.)*
 
@@ -180,7 +180,7 @@ The starter site's conflicting card border colours (six unrelated bright accents
 
 - **Semantic HTML Buttons:** Controls use `<button class="problem-card" type="button">` with explicit `aria-label`, `aria-pressed="false|true"`, and `aria-controls="services-grid"`.
 - **ARIA Group Semantics:** Contained within `<div class="problem-grid" role="group" aria-label="Filter repair services by symptom">`.
-- **Dynamic Live Region:** Announces matching results to screen readers via `<p id="filter-note" role="status" aria-live="polite">` (emits exact string: *"Showing 1 matching service for Flat tyre (Tyre & tube replacement). Select “View all services” to see every option."* or *"Showing all 6 services."*).
+- **Dynamic Live Region:** Announces matching results to screen readers via `<p id="filter-note" role="status" aria-live="polite">` (emits exact string: *"Showing 1 matching service for Flat tyre (Tyre & tube replacement). Select “View all services” to see every option."* or *"Showing all 8 services."*).
 - **Auto Smooth-Scroll & Highlight:** Tapping a problem card filters the services, smoothly scrolls down to `#services`, and highlights the matching card with a subtle glow animation (`.filter-highlight`).
 - **Focus Preservation:** Keyboard focus remains on the active button so keyboard users can navigate freely without disorientation.
 
@@ -258,7 +258,9 @@ All interactive elements feature unmistakable focus styling exceeding WCAG Level
 - **Floating "Back to top" Button:** `outline: 3px solid var(--forest); box-shadow: 0 0 0 5px var(--lime);`.
 - **Form Inputs:** `border-color: var(--forest); box-shadow: 0 0 0 3px rgba(21, 56, 43, 0.15);` (Error: `border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.2);`).
 
-##### Verified Sequential Tab-Order Navigation Result:
+##### Historical EE01 Keyboard Navigation Record:
+
+This table records the earlier EE01 layout. The current page also includes the estimator, eight service cards, date/time inputs, enquiry actions, and request history; its tab-stop numbering is not a current exhaustive inventory.
 Tested via manual keyboard navigation in Chrome, Edge, and Firefox without mouse interaction:
 
 | Step / Tab Stop | Interactive Component | Element Selector | Focus Indicator Style Applied | Contrast Ratio | Operability |
@@ -271,7 +273,7 @@ Tested via manual keyboard navigation in Chrome, Edge, and Firefox without mouse
 | **10** | Hero "Request a repair" | `.hero-actions .btn-lime` | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Jumps to `#booking` |
 | **11** | Hero "Explore services" | `.hero-actions .btn-ghost` | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Jumps to `#services` catalogue |
 | **12–15** | Symptom Filter Cards | `.problem-card` (01–04) | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Filters catalogue; updates `aria-pressed`; auto-scrolls |
-| **16** | Reset Filter Action | `#reset-services` | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Activates via Enter/Space: restores all 6 services; JavaScript explicitly shifts keyboard focus back to the 1st symptom card (Stop 12, `.problem-card[data-filter="tyre"]`) |
+| **16** | Reset Filter Action | `#reset-services` | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Activates via Enter/Space: restores all 8 services; JavaScript shifts keyboard focus to the services heading |
 | **17–22** | Service Action Links | `.service-link` (1–6) | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Jumps to `#booking` and pre-selects chosen service |
 | **23** | About Location Link | `.about-text .text-link` | `outline: 3px solid var(--forest); outline-offset: 3px;` | **12.86:1** | Jumps to `#visit` |
 | **24–27** | Repair Form Inputs | `input`, `select`, `textarea` | `border-color: var(--forest); box-shadow: 0 0 0 3px rgba(...)` | **12.86:1** | Text input; error states highlighted with red ring |
@@ -346,11 +348,12 @@ if (topTarget) {
 
 #### Testing Scope (What Was and Wasn't Tested):
 - **What Was Tested:**
-  - Full keyboard navigation across all 42 interactive tab stops without a mouse.
-  - Screen reader landmark, heading, and form feedback verification using NVDA 2026.3.1 with Chrome.
+  - The historical EE01 keyboard traversal is recorded above; current EE02 checks are in [implementation notes](docs/ee02/implementation.md).
+  - HTML checks confirm live regions and error-description links. These checks do not establish screen-reader behavior.
   - Automated scanning via Google Lighthouse (Accessibility: 96/100) and WebAIM WAVE (0 errors).
   - Responsive reflow at 200% and 400% zoom and down to 320px viewport width.
 - **What Wasn't Tested:**
+  - The previous NVDA version/test claim cannot be verified from retained evidence and has been withdrawn; a recorded screen-reader test is still needed.
   - Alternative screen readers (JAWS, macOS/iOS VoiceOver, Android TalkBack).
   - Physical on-device user testing with customers under direct outdoor sunlight in Kumasi.
 
@@ -376,7 +379,7 @@ if (topTarget) {
 - **HTML5:** Semantic landmarks, native disclosure widgets, accessible forms
 - **CSS3:** Custom properties (`:root`), Flexbox, CSS Grid, media queries, clamp typography
 - **JavaScript:** Vanilla ECMAScript (navigation drawer, filter auto-scroll, form validation, floating back-to-top)
-- **Git & GitHub:** Version control with Conventional Commits (`feat(ee01):`, `docs(ee01):`, `fix(ee01):`, `chore(ee01):`) applied to all feature development, accessibility fixes, and rebuild milestones; standard PR merge history and deployment workflow commits retained on `main`.
+- **Git & GitHub:** Version control uses Conventional Commit types (`feat:`, `fix:`, `docs:`, `refactor:`), with optional scopes such as `fix(form):`. Existing history includes scoped and unscoped subjects; standard PR merge history and deployment workflow commits retained on `main`.
 
 ---
 

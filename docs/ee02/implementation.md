@@ -23,3 +23,29 @@ Customers may be interrupted while describing a repair, especially on a phone. R
 - `npm run format:check`: pass.
 - `npm run build`: pass.
 - Browser: empty fields and invalid Ghana number show errors; Sunday is rejected; wheel-truing link selects inspection and clears the service error; draft survives reload; valid form shows a prepared summary and local entry; both clear controls work. Review follow-up checks confirmed that mobile filtering scrolls to its result, reset focuses the services heading and restores all eight cards, the tyre guide selects tube replacement, valid spaced and dashed phone numbers work, the summary receives focus, and a repeated submit keeps one saved entry.
+
+
+## Professional hygiene follow-up (7 December 2026)
+
+- Extracted validation, DOM collection, summary rendering, request persistence, clipboard and WhatsApp operations from the form initializer. One field-edit handler now handles both input and change without synthesising an event; `fieldKeyFor` names the field lookup.
+- Draft writes wait for a 300 ms pause in edits. Pending writes are flushed on page exit and cancelled when the draft is cleared or the enquiry is prepared, so a late timer cannot recreate a cleared draft.
+- Stored requests must contain all six string fields before they can be rendered or compared for duplicates. Storage reads, writes and removals also handle access denied while obtaining the browser storage object.
+- A missing or invalid time always gets its own error. The same-day past-time rule runs only after date and time validation succeed. All summary controls are required together before initialization.
+- Existing HTML already links all five validated fields to their error spans and gives copy feedback `role="status"` and `aria-live="polite"`. Regression checks protect these relationships; they are not a replacement for a screen-reader test.
+- Prepared history uses consistent separators and “Prepared, not sent”. The summary heading and form confirmation both say “Enquiry ready”; copy feedback describes the separate copied action.
+- The current catalogue has eight cards; the six-card references in historical EE01 evidence describe its earlier state. README current counts and reset-focus behavior were corrected. The unsupported NVDA claim was withdrawn, and the received peer report is explicitly marked as unverified on that point. No substitute version or test result was invented.
+
+### Shared history and commit rationale
+
+Merged commit messages are retained to preserve PR and review references. New hygiene commits include scoped subjects and explanatory bodies. These notes supply the missing rationale for the two flagged historical commits:
+
+- `fix: Refine enquiry validation and history`: accepted supported phone spacing and international formats, improved summary focus, and avoided duplicate prepared entries. These changes let customers correct and retry an enquiry without confusing history or losing their place.
+- `fix: Restore filter scroll and reset focus`: brought filtered results into view and moved focus to the services heading on reset. This prevents a mobile customer from missing results and a keyboard user from remaining on a control that disappears.
+
+### Reflection
+
+I would define shared form state and service names with my pair earlier, and add malformed-storage and timer lifecycle checks before implementing draft persistence. The first form initializer mixed too many responsibilities. The smaller functions make those decisions easier to review and test. A recorded screen-reader retest remains outstanding; static accessibility checks do not prove spoken announcements.
+
+### Follow-up verification
+
+`npm test` covers missing/invalid/past times, malformed stored entries, duplicate requests, unavailable storage, debounced writes, cancellation and page-exit flushing, plus static live-region and error-description relationships. Run it alongside lint, formatting and build checks.

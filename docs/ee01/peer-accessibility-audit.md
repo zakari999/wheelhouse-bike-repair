@@ -1,3 +1,5 @@
+> Evidence correction (7 December 2026): this historical peer report contains an unverified NVDA version and test claim. It is retained as received, but that claim must not be used as verified test evidence. A recorded screen-reader retest is pending.
+
 # Accessibility audit: Wheelhouse Bike Repair site by Zakari Muktar Junior
 
 - Site audited: https://zakari999.github.io/wheelhouse-bike-repair/
