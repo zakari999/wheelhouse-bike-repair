@@ -12,8 +12,10 @@ type Contact = {
 
 type FieldKey = (typeof FIELD_KEYS)[number];
 type ErrorKey = (typeof ERROR_KEYS)[number];
-type StorageName = 'localStorage' | 'sessionStorage';
 type RequestData = Record<FieldKey, string>;
+type StorageName = 'localStorage' | 'sessionStorage';
+
+type DraftStatus = { textContent: string };
 
 type FormFields = {
   name: HTMLInputElement;
@@ -53,7 +55,7 @@ function localDate(): string {
 
 function getStorage(name: StorageName): Storage | null {
   try {
-    return window[name];
+    return typeof window === 'undefined' ? null : window[name];
   } catch {
     return null;
   }
@@ -113,11 +115,83 @@ function saveRequest(data: RequestData): boolean {
   const requests = readRequests();
   const latest = requests.at(-1);
 
-  const duplicate = latest && FIELD_KEYS.every((key) => latest[key] === data[key]);
+  const duplicate = isRequest(latest) && FIELD_KEYS.every((key) => latest[key] === data[key]);
 
   if (duplicate) return true;
 
   return writeStored('localStorage', REQUESTS_KEY, [...requests.slice(-19), data]);
+}
+
+function createDraftSaver(
+  readData: () => RequestData,
+  status: DraftStatus
+): { schedule: () => void; cancel: () => void } {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function cancel(): void {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+  }
+
+  function persistDraft(): void {
+    cancel();
+
+    status.textContent = writeStored('sessionStorage', DRAFT_KEY, readData())
+      ? 'Draft saved in this tab.'
+      : 'Draft could not be saved on this device.';
+  }
+
+  function schedule(): void {
+    cancel();
+    timer = setTimeout(persistDraft, DRAFT_DELAY);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => {
+      if (timer !== undefined) {
+        persistDraft();
+      }
+    });
+  }
+
+  return { schedule, cancel };
+}
+
+function validate(data: RequestData, fields: Pick<FormFields, 'time'>): Record<ErrorKey, string> {
+  const phone = data.phone.replace(/[\s-]/g, '');
+  const day = data.date ? new Date(`${data.date}T12:00:00`) : null;
+
+  const validDate = Boolean(
+    day && !Number.isNaN(day.getTime()) && day.getDay() !== 0 && data.date >= localDate()
+  );
+
+  const validTime = Array.from(fields.time.options).some(
+    (option) => option.value === data.time && Boolean(option.value)
+  );
+
+  const messages: Record<ErrorKey, string> = {
+    name: data.name ? '' : 'Please enter your name.',
+    phone: /^(?:0|\+2330?)[235]\d{8}$/.test(phone)
+      ? ''
+      : 'Enter a Ghana phone number, such as 0244 123 456.',
+    service: data.service ? '' : 'Please select a service.',
+    date: validDate ? '' : 'Choose today or a future date, excluding Sundays.',
+    time: validTime ? '' : 'Choose a time during workshop hours.'
+  };
+
+  if (validDate && validTime && data.date === localDate()) {
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const [hour, minute] = data.time.split(':').map(Number);
+
+    if (hour * 60 + minute <= minutes) {
+      messages.time = 'Choose a future time today.';
+    }
+  }
+
+  return messages;
 }
 
 function find<T extends Element>(root: ParentNode, selector: string): T {
@@ -166,98 +240,6 @@ async function copyRequest(message: string, status: HTMLElement): Promise<void> 
   }
 }
 
-function createDraftSaver(readData: () => RequestData, status: { textContent: string }) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  function cancel(): void {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-      timer = undefined;
-    }
-  }
-
-  function persistDraft(): void {
-    cancel();
-
-    status.textContent = writeStored('sessionStorage', DRAFT_KEY, readData())
-      ? 'Draft saved in this tab.'
-      : 'Draft could not be saved on this device.';
-  }
-
-  function schedule(): void {
-    cancel();
-    timer = setTimeout(persistDraft, DRAFT_DELAY);
-  }
-
-  try {
-    window.addEventListener('pagehide', () => {
-      if (timer !== undefined) {
-        persistDraft();
-      }
-    });
-  } catch {
-    // The browser may not support access to the page event.
-  }
-
-  return { schedule, cancel };
-}
-
-function validate(data: RequestData, fields: Pick<FormFields, 'time'>): Record<ErrorKey, string> {
-  const phone = data.phone.replace(/[\s-]/g, '');
-  const day = data.date ? new Date(`${data.date}T12:00:00`) : null;
-
-  const validDate =
-    day && !Number.isNaN(day.getTime()) && day.getDay() !== 0 && data.date >= localDate();
-
-  const validTime = Array.from(fields.time.options).some(
-    (option) => option.value === data.time && Boolean(option.value)
-  );
-
-  const messages: Record<ErrorKey, string> = {
-    name: data.name ? '' : 'Please enter your name.',
-    phone: /^(?:0|\+2330?)[235]\d{8}$/.test(phone)
-      ? ''
-      : 'Enter a Ghana phone number, such as 0244 123 456.',
-    service: data.service ? '' : 'Please select a service.',
-    date: validDate ? '' : 'Choose today or a future date, excluding Sundays.',
-    time: validTime ? '' : 'Choose a time during workshop hours.'
-  };
-
-  if (validDate && validTime && data.date === localDate()) {
-    const now = new Date();
-    const minutes = now.getHours() * 60 + now.getMinutes();
-    const [hour, minute] = data.time.split(':').map(Number);
-
-    if (hour * 60 + minute <= minutes) {
-      messages.time = 'Choose a future time today.';
-    }
-  }
-
-  return messages;
-}
-
-function renderRequests(requestList: HTMLUListElement, clearRequests: HTMLButtonElement): void {
-  const requests = readRequests();
-
-  requestList.replaceChildren();
-
-  if (!requests.length) {
-    const empty = document.createElement('li');
-    empty.textContent = 'No prepared requests saved on this device.';
-    requestList.append(empty);
-  } else {
-    requests.forEach((request) => {
-      const item = document.createElement('li');
-
-      item.textContent = `${request.name} · ${request.service} · ${request.date} at ${request.time} · Prepared, not sent.`;
-
-      requestList.append(item);
-    });
-  }
-
-  clearRequests.hidden = !requests.length;
-}
-
 function getFormElements(): FormUI | null {
   const form = document.querySelector<HTMLFormElement>('#repair-form');
 
@@ -300,6 +282,28 @@ function getFormElements(): FormUI | null {
   } catch {
     return null;
   }
+}
+
+function renderRequests(requestList: HTMLUListElement, clearRequests: HTMLButtonElement): void {
+  const requests = readRequests();
+
+  requestList.replaceChildren();
+
+  if (!requests.length) {
+    const empty = document.createElement('li');
+    empty.textContent = 'No prepared requests saved on this device.';
+    requestList.append(empty);
+  } else {
+    requests.forEach((request) => {
+      const item = document.createElement('li');
+
+      item.textContent = `${request.name} · ${request.service} · ${request.date} at ${request.time} · Prepared, not sent.`;
+
+      requestList.append(item);
+    });
+  }
+
+  clearRequests.hidden = !requests.length;
 }
 
 function renderSummary(ui: FormUI, contact: Contact, message: string): string {
