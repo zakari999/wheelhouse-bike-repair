@@ -27,7 +27,7 @@
 - **Price generation:** Automatically generates price fields from the structured service catalogue, including fixed-price services and bicycle-specific prices.
 - **Price validation:** Checks that entered prices are valid and greater than zero.
 - **Price preview:** Displays the existing price alongside the proposed new price so Kwame can review changes before preparing the request.
-- **WhatsApp message generation:** Creates a message containing only services whose prices have changed, making it easier to communicate updates to the developer.
+- **WhatsApp message generation:** Creates a share draft from entered prices. Kwame chooses the developer and presses Send in WhatsApp; the site has no verified developer number.
 - **Benefit:** Reduces manual work, helps prevent incorrect price communication and makes price updates easier to review.
 - **Important limitation:** The form only prepares the price update request. The developer must update the service catalogue and publish the website before the new prices appear to customers.
 - **Validation limitation:** The login is only a client-side gate, not secure authentication. The form validates entered amounts in the browser; a publishing workflow would need server-side checks.
