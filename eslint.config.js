@@ -24,12 +24,13 @@ export default [
     }
   },
   {
-    files: ['eslint.config.js'],
+    files: ['eslint.config.js', 'tests/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
-        ...globals.node
+        ...globals.node,
+        ...globals.browser
       }
     }
   },
