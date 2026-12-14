@@ -1,4 +1,5 @@
 import { initRepairForm } from './repair-form.ts';
+import { initPriceUpdateForm } from './price-update.ts';
 import { renderWorkshop } from './render-workshop.ts';
 import { workshop } from './data/workshop.ts';
 import { buildQuoteSummary, formatGhs, priceForBike } from './quote.ts';
@@ -466,6 +467,7 @@ function init() {
   initYear();
   initBackToTop();
   initQuoteEstimator();
+  initPriceUpdateForm();
 }
 
 if (document.readyState === 'loading') {
