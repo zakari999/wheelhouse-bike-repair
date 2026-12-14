@@ -8,7 +8,7 @@ import {
   saveRequest,
   createDraftSaver,
   safeRemove
-} from '../js/repair-form.js';
+} from '../js/repair-form.ts';
 
 const request = {
   name: 'Review Test',
