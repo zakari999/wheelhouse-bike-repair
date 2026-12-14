@@ -412,3 +412,45 @@ To build the production bundle that GitHub Pages serves, run `npm run build` (ou
 **Project:** Wheelhouse Bike Repair  
 **Module:** EE01 — Web & UI Essentials  
 **Programme:** AmaliTech National Service Training
+
+
+## Data decisions
+
+Services, prices and repair guides live in one file, `js/catalogue.ts`. The service cards, booking dropdown, estimator, repair guides, storage fee and “prices updated” date are all built from it.
+
+### What a service is
+
+A service has a name, description, category, icon, pricing, and a list of other jobs it includes. It has exactly one kind of pricing:
+
+| Kind | Meaning | What it prevents |
+|---|---|---|
+| `fixed` | One price for every named bike type | An unclear price for a simple job |
+| `bike-dependent` | A price or `not-offered` for each bike type, plus a reason | Forgetting a bike type, or an unexplained difference |
+| `inspection-required` | A reason and no price | Promising a price Kwame cannot know yet |
+
+Amounts are stored in pesewas (GH₵ 80 is `8000`), so sums stay in whole numbers.
+
+### What may be missing, and what may not
+
+- `isNew` and `highlight` may be left out. Leaving them out means “no”.
+- `includes` is required, even when empty, so nobody forgets to think about double charging.
+- Every service must exist and have pricing, so a card cannot disappear or show a blank price.
+- Every repair guide field is required, including the photo and its description. The trade-off is that a new guide cannot be published without a photo.
+
+TypeScript enforces the shape. `npm run check:data` catches what types cannot: zero or fractional amounts, blank text, repeated names, jobs that include each other or involve inspection jobs, missing photos and a badly written date.
+
+### Estimator rules
+
+A customer chooses a bike type first. Only jobs with a price are added up; the others are listed without one. A job covers another only when the covering job has a price for that bike. For “Other” bikes nothing is priced. If nothing has a price, no subtotal is shown.
+
+### Assumptions
+
+The brief does not give these, so we decided them:
+
+- Which services are fixed, depend on the bike type, or need inspection.
+- Which jobs include other jobs. Brake overhaul is no longer included in the full rebuild, because it needs inspection.
+- Sample values: the mountain bike prices, BMX gear overhaul not being offered, and the reasons shown to customers.
+
+### Changing a price
+
+Edit `js/catalogue.ts`, update `pricesUpdated` and run `npm run build`. Then commit and merge through a pull request. The live site updates when the change reaches `main`. Kwame cannot do this himself; a developer has to.
