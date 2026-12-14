@@ -54,12 +54,15 @@ test('a priced rebuild covers included work without hiding separate inspection w
   assert.equal(quote.lines.at(-1).kind, 'inspection');
 });
 
-test('an unknown bike needs a check and suppresses all subtotals', () => {
-  const quote = buildQuoteSummary(['basic-tune-up', 'custom-builds-upgrades'], 'other');
-  assert.equal(quote.pricedSubtotalPesewas, null);
+test('an unknown bike keeps fixed prices and flags variable and inspection work', () => {
+  const quote = buildQuoteSummary(
+    ['basic-tune-up', 'gear-overhaul', 'custom-builds-upgrades'],
+    'other'
+  );
+  assert.equal(quote.pricedSubtotalPesewas, 8000);
   assert.deepEqual(
     quote.lines.map((line) => line.kind),
-    ['bike-check', 'bike-check']
+    ['priced', 'bike-check', 'inspection']
   );
 });
 

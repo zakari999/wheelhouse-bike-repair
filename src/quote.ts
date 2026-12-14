@@ -25,9 +25,9 @@ export function priceForBike(
   service: Service,
   bikeType: BikeSelection
 ): QuoteLine['kind'] | number {
-  if (bikeType === 'other') return 'bike-check';
   if (service.pricing.kind === 'inspection-required') return 'inspection';
   if (service.pricing.kind === 'fixed') return service.pricing.amountPesewas;
+  if (bikeType === 'other') return 'bike-check';
   return service.pricing.pricesByBikePesewas[bikeType];
 }
 
