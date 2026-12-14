@@ -1,6 +1,6 @@
 // Builds the parts of the page that come from the catalogue.
 import { catalogue } from './catalogue.js';
-import type { IconId, Pricing, Service } from './catalogue-types.js';
+import type { IconId, Pricing, RepairGuide, Service } from './catalogue-types.js';
 
 const GLYPHS: Record<Exclude<IconId, 'wheel'>, string> = {
   asterisk: '✳',
@@ -88,10 +88,53 @@ function makeCard(service: Service, index: number): HTMLElement {
   return card;
 }
 
+function makeGuide(guide: RepairGuide, index: number): HTMLElement {
+  const image = make('img', 'repair-guide-img');
+  image.src = guide.image.src;
+  image.alt = guide.image.alt;
+  image.setAttribute('loading', 'lazy');
+  image.setAttribute('decoding', 'async');
+  const media = make('div', 'repair-guide-media');
+  media.append(image);
+
+  const meta = make('div', 'repair-guide-meta');
+  const number = String(index + 1).padStart(2, '0');
+  meta.append(
+    make('span', '', `${number} / ${guide.topic.toUpperCase()}`),
+    make('span', 'repair-turnaround', guide.turnaround)
+  );
+
+  const tip = make('p', 'repair-tip');
+  tip.append(make('strong', '', 'Tip:'), ` ${guide.tip}`);
+
+  const body = make('div', 'repair-guide-body');
+  body.append(meta, make('h3', '', guide.title), make('p', '', guide.explanation), tip);
+
+  const link = make('a', 'text-link', `${guide.linkText} `);
+  link.href = '#booking';
+  link.append(makeIcon('i-arrow'));
+
+  // The value must match an option in the booking dropdown
+  if (guide.target.kind === 'service') {
+    link.dataset.service = catalogue.services[guide.target.serviceId].name;
+  } else {
+    link.dataset.service = 'Not sure — need an inspection';
+    body.append(make('p', '', `Priced after inspection. ${guide.target.reason}`));
+  }
+  body.append(link);
+
+  const card = make('article', 'repair-guide-card');
+  card.append(media, body);
+  return card;
+}
+
 export function renderCatalogue(): void {
   const services = Object.values(catalogue.services);
 
   document.querySelector('#services-grid')?.replaceChildren(...services.map(makeCard));
+  document
+    .querySelector('.repairs-guide-grid')
+    ?.replaceChildren(...catalogue.repairGuides.map(makeGuide));
 
   // Keep "Not sure" as the last option in the booking dropdown
   const select = document.querySelector<HTMLSelectElement>('#service-select');

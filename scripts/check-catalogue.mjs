@@ -1,3 +1,5 @@
+/* global console, process */
+
 // Fails the build when the catalogue breaks a rule. Needs Node 22.18 or newer.
 import { existsSync } from 'node:fs';
 import { catalogue } from '../js/catalogue.ts';
@@ -6,8 +8,8 @@ import { validateCatalogue } from '../js/validate-catalogue.ts';
 const problems = validateCatalogue(catalogue);
 
 for (const { image } of catalogue.repairGuides) {
-  if (!existsSync(image.src) && !existsSync(`public/${image.src}`)) {
-    problems.push(`Image not found: ${image.src}`);
+  if (!existsSync(`public/${image.src}`)) {
+    problems.push(`Image not found: public/${image.src}`);
   }
 }
 
