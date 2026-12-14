@@ -149,7 +149,7 @@ export function initPriceUpdateForm(): void {
 
   const messageLink = document.createElement('a');
   messageLink.className = 'btn btn-dark';
-  messageLink.textContent = 'Send Price Changes on WhatsApp';
+  messageLink.textContent = 'Share draft in WhatsApp';
   messageLink.target = '_blank';
   messageLink.rel = 'noopener noreferrer';
   messageLink.hidden = true;
@@ -161,7 +161,7 @@ export function initPriceUpdateForm(): void {
   const note = document.createElement('p');
   note.className = 'price-update-note';
   note.textContent =
-    'This form only prepares a message. The developer must update the catalogue and publish the website before the new prices appear.';
+    'Choose your developer in WhatsApp, review the message, and press Send. This form does not send or publish price changes for you.';
 
   form.append(priceList, submitButton, status, messageLink, note);
   container.append(heading, form);
@@ -347,8 +347,8 @@ export function initPriceUpdateForm(): void {
       'Please update the catalogue and publish the new prices.'
     ].join('\n');
 
-    // Prepare the WhatsApp message.
-    messageLink.href = `https://wa.me/233244000001?text=${encodeURIComponent(message)}`;
+    // Let Kwame choose the developer; the workshop's customer number is not the recipient.
+    messageLink.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
     // Clear all inputs, errors and previews.
     inputs.forEach((input) => {
       input.value = '';
@@ -363,6 +363,6 @@ export function initPriceUpdateForm(): void {
     });
 
     messageLink.hidden = false;
-    status.textContent = `${changes.length} price change(s) ready.`;
+    status.textContent = `${changes.length} price change(s) ready. Choose your developer in WhatsApp and press Send.`;
   });
 }

@@ -456,4 +456,4 @@ The brief does not give these, so we decided them:
 
 ### Changing a price
 
-The workshop price-update form prepares a WhatsApp request from the catalogue, but does not publish changes. A developer edits `src/data/workshop.ts`, updates `pricesUpdated` and runs `npm run build`, then commits and merges through a pull request. The live site updates when the change reaches `main`.
+The workshop price-update form prepares a WhatsApp draft from the catalogue. Kwame selects the developer in WhatsApp and sends it; the form does not send or publish changes. A developer edits `src/data/workshop.ts`, updates `pricesUpdated` and runs `npm run build`, then commits and merges through a pull request. The live site updates when the change reaches `main`.
