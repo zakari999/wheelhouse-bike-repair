@@ -1605,6 +1605,10 @@ textarea.has-error:focus {
   font-size: 0.8rem;
 }
 
+.estimator-total[hidden] {
+  display: none;
+}
+
 /* ==========================================================================
    Responsive Breakpoints & Accessibility Overrides
    ========================================================================== */

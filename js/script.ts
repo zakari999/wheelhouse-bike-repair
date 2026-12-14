@@ -1,5 +1,6 @@
-import { initRepairForm } from './repair-form.js';
+import { initQuoteEstimator } from './estimator.js';
 import { renderCatalogue } from './render-catalogue.js';
+import { initRepairForm } from './repair-form.js';
 
 // ==========================================================================
 // Wheelhouse Bike Repair — Interactive Behaviour & Lead Generation
@@ -11,16 +12,6 @@ const CONTACT = {
   phoneDisplay: '0322 000 000',
   email: 'wheelhouse@email.com'
 };
-
-const REBUILD_SERVICE = 'Full bike rebuild';
-const REBUILD_INCLUDES = [
-  'Puncture repair',
-  'Tyre & tube replacement',
-  'Brake overhaul',
-  'Basic tune-up'
-];
-
-const ESTIMATE_LINE_PATTERN = /^Estimate: .* \(from GH₵ \d+\)$/;
 
 // --------------------------------------------------------------------------
 // 1. Mobile Navigation Menu
@@ -43,10 +34,12 @@ function initNavigation() {
     setMenuState(!isOpen);
   });
 
+  // Close when selecting any nav link
   mainNav.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => setMenuState(false));
   });
 
+  // Close on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mainNav.classList.contains('is-open')) {
       setMenuState(false);
@@ -54,6 +47,7 @@ function initNavigation() {
     }
   });
 
+  // Close on outside click
   document.addEventListener('click', (e) => {
     if (
       mainNav.classList.contains('is-open') &&
@@ -103,6 +97,7 @@ function initServiceFilter() {
     const isCurrentlyActive =
       clickedButton && clickedButton.getAttribute('aria-pressed') === 'true';
 
+    // Toggle off if clicking the already active button
     if (isCurrentlyActive || category === 'all') {
       serviceCards.forEach((card) => {
         card.hidden = false;
@@ -117,7 +112,7 @@ function initServiceFilter() {
       if (filterNote) {
         filterNote.hidden = false;
         filterNote.textContent = `Showing all ${serviceCards.length} services.`;
-
+        // Hide after short duration or keep clear
         noteTimer = setTimeout(() => {
           if (!document.querySelector('.problem-card[aria-pressed="true"]')) {
             filterNote.hidden = true;
@@ -284,192 +279,6 @@ function initBackToTop() {
       topTarget.setAttribute('tabindex', '-1');
       topTarget.focus({ preventScroll: true });
     }
-  });
-}
-
-// --------------------------------------------------------------------------
-// 8. Quote Estimator
-// --------------------------------------------------------------------------
-function getChosenServices(checkboxes: NodeListOf<HTMLInputElement>): HTMLInputElement[] {
-  return Array.from(checkboxes).filter((checkbox) => checkbox.checked);
-}
-
-function isServiceChosen(chosen: HTMLInputElement[], serviceName: string): boolean {
-  return chosen.some((service) => service.value === serviceName);
-}
-
-function getIncludedServices(chosen: HTMLInputElement[]): HTMLInputElement[] {
-  if (isServiceChosen(chosen, REBUILD_SERVICE) === false) {
-    return [];
-  }
-  return chosen.filter((service) => REBUILD_INCLUDES.includes(service.value));
-}
-
-function getBilledServices(chosen: HTMLInputElement[]): HTMLInputElement[] {
-  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
-  const hasTyreReplacement = isServiceChosen(chosen, 'Tyre & tube replacement');
-
-  return chosen.filter((service) => {
-    if (hasRebuild && REBUILD_INCLUDES.includes(service.value)) return false;
-    return !(service.value === 'Puncture repair' && hasTyreReplacement);
-  });
-}
-
-function calculateTotal(chosen: HTMLInputElement[]): number {
-  return getBilledServices(chosen).reduce(
-    (total, service) => total + Number(service.dataset.price),
-    0
-  );
-}
-
-function joinServiceNames(services: HTMLInputElement[], separator: string): string {
-  return services.map((service) => service.value).join(separator);
-}
-
-function getEstimateNote(chosen: HTMLInputElement[]): string {
-  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
-  const included = getIncludedServices(chosen);
-  let note = '';
-
-  if (included.length > 0) {
-    note =
-      note +
-      'The full rebuild already covers ' +
-      joinServiceNames(included, ', ') +
-      ', so ' +
-      (included.length === 1 ? 'it is' : 'they are') +
-      ' not added to the price. ';
-  }
-
-  if (
-    hasRebuild === false &&
-    isServiceChosen(chosen, 'Puncture repair') &&
-    isServiceChosen(chosen, 'Tyre & tube replacement')
-  ) {
-    note = note + 'Puncture repair is not counted, because a new tube replaces the patch. ';
-  }
-
-  if (hasRebuild) {
-    const extras = getBilledServices(chosen).filter((service) => service.value !== REBUILD_SERVICE);
-
-    if (extras.length > 0) {
-      note = note + 'Priced separately: ' + joinServiceNames(extras, ', ') + '. ';
-    }
-
-    if (chosen.length > 1) {
-      note = note + 'Kwame will confirm what is needed.';
-    }
-  }
-
-  return note.trim();
-}
-
-function getMostExpensiveService(chosen: HTMLInputElement[]): HTMLInputElement {
-  const billed = getBilledServices(chosen);
-  const candidates = billed.length > 0 ? billed : chosen;
-  return candidates.reduce((mostExpensive, service) =>
-    Number(service.dataset.price) > Number(mostExpensive.dataset.price) ? service : mostExpensive
-  );
-}
-
-function getEstimateLine(chosen: HTMLInputElement[], total: number): string {
-  const serviceNames = joinServiceNames(getBilledServices(chosen), ' + ');
-  return 'Estimate: ' + serviceNames + ' (from GH₵ ' + total + ')';
-}
-
-function mergeEstimateIntoNotes(currentNotes: string, estimateLine: string): string {
-  const result: string[] = [];
-  let replaced = false;
-
-  for (const line of currentNotes.split('\n')) {
-    if (ESTIMATE_LINE_PATTERN.test(line.trim())) {
-      if (replaced === false) {
-        result.push(estimateLine);
-        replaced = true;
-      }
-      continue;
-    }
-    result.push(line);
-  }
-
-  if (replaced === false) {
-    result.push(estimateLine);
-  }
-
-  return result.join('\n').trim();
-}
-
-function initQuoteEstimator() {
-  const checkboxes = document.querySelectorAll<HTMLInputElement>('input[name="estimate-service"]');
-  const totalText = document.querySelector<HTMLElement>('#estimate-total');
-  const summaryText = document.querySelector<HTMLElement>('#estimate-summary');
-  const applyButton = document.querySelector<HTMLButtonElement>('#estimate-apply');
-  const serviceSelect = document.querySelector<HTMLSelectElement>('#service-select');
-  const notesInput = document.querySelector<HTMLTextAreaElement>('#repair-notes');
-
-  if (
-    checkboxes.length === 0 ||
-    !totalText ||
-    !summaryText ||
-    !applyButton ||
-    !serviceSelect ||
-    !notesInput
-  ) {
-    return;
-  }
-
-  const updateEstimate = () => {
-    const chosen = getChosenServices(checkboxes);
-    const total = calculateTotal(chosen);
-
-    totalText.textContent = 'GH₵ ' + total;
-
-    if (chosen.length === 0) {
-      summaryText.textContent = 'Tick at least one repair to see a starting price.';
-      applyButton.disabled = true;
-      return;
-    }
-
-    let repairWord = 'repairs';
-    if (chosen.length === 1) {
-      repairWord = 'repair';
-    }
-
-    let summary =
-      'Starting from GH₵ ' +
-      total +
-      ' for ' +
-      chosen.length +
-      ' ' +
-      repairWord +
-      '. The final price is confirmed after inspection.';
-
-    const note = getEstimateNote(chosen);
-    if (note !== '') {
-      summary = summary + ' ' + note;
-    }
-
-    summaryText.textContent = summary;
-    applyButton.disabled = false;
-  };
-
-  checkboxes.forEach((checkbox) => checkbox.addEventListener('change', updateEstimate));
-
-  applyButton.addEventListener('click', () => {
-    const chosen = getChosenServices(checkboxes);
-    if (chosen.length === 0) {
-      return;
-    }
-
-    const mainService = getMostExpensiveService(chosen);
-    serviceSelect.value = mainService.value;
-    serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-    const estimateLine = getEstimateLine(chosen, calculateTotal(chosen));
-    notesInput.value = mergeEstimateIntoNotes(notesInput.value.trim(), estimateLine);
-    notesInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-    notesInput.focus();
   });
 }
 

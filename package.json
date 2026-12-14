@@ -8,10 +8,12 @@
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
-  "scripts": {
+    "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build",
+    "check:data": "node scripts/check-catalogue.mjs",
+    "test": "node --test tests/quote.test.mjs",
+    "build": "npm run check:data && npm test && npm run typecheck && vite build",
     "preview": "vite preview",
     "lint:html": "htmlhint index.html",
     "lint:css": "stylelint \"css/**/*.css\"",
@@ -19,9 +21,7 @@
     "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
     "format:check": "prettier --check \"*.html\" \"css/**/*.css\" \"js/**/*.{js,ts}\"",
     "format": "prettier --write \"*.html\" \"css/**/*.css\" \"js/**/*.{js,ts}\"",
-    "prepare": "husky",
-    "check:data": "node scripts/check-catalogue.mjs",
-    "build": "npm run check:data && npm run typecheck && vite build"
+    "prepare": "husky"
   },
   "lint-staged": {
     "*.html": [

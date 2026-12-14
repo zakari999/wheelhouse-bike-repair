@@ -12,7 +12,7 @@ const GLYPHS: Record<Exclude<IconId, 'wheel'>, string> = {
   arrow: '↗'
 };
 
-function formatPrice(pesewas: number): string {
+export function formatPrice(pesewas: number): string {
   const cedis = pesewas / 100;
   return `GH₵ ${Number.isInteger(cedis) ? cedis : cedis.toFixed(2)}`;
 }
