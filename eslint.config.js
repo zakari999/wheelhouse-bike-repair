@@ -8,7 +8,10 @@ export default [
     ignores: ['dist/**', 'node_modules/**']
   },
   js.configs.recommended,
-  ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.ts'] })),
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ['**/*.ts']
+  })),
   {
     files: ['js/**/*.{js,ts}'],
     languageOptions: {
@@ -26,19 +29,19 @@ export default [
     }
   },
   {
-    // TypeScript files use the TypeScript version of this rule instead
     files: ['**/*.ts'],
     rules: {
       'no-unused-vars': 'off'
     }
   },
   {
-    files: ['eslint.config.js'],
+    files: ['eslint.config.js', 'tests/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
-        ...globals.node
+        ...globals.node,
+        ...globals.browser
       }
     }
   },
