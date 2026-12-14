@@ -21,6 +21,23 @@ test('catalogue validation rejects prices and coverage that would mislead custom
   assert.ok(errors.some((message) => message.includes('prices do not vary by bike')));
 });
 
+test('a priced package cannot include work unavailable for that bike', () => {
+  const invalid = structuredClone(workshop);
+  invalid.services['full-bike-rebuild'].includes.push('gear-overhaul');
+  assert.ok(
+    validateWorkshop(invalid).some((message) =>
+      message.includes('full-bike-rebuild: cannot include gear-overhaul for bmx bikes')
+    )
+  );
+
+  invalid.services['full-bike-rebuild'].pricing.pricesByBikePesewas.bmx = 'not-offered';
+  assert.ok(
+    !validateWorkshop(invalid).some((message) =>
+      message.includes('cannot include gear-overhaul for bmx bikes')
+    )
+  );
+});
+
 test('bike-dependent prices vary and inspection work never gets a number', () => {
   const quote = buildQuoteSummary(['gear-overhaul', 'brake-overhaul'], 'mountain');
   assert.equal(quote.pricedSubtotalPesewas, 19000);

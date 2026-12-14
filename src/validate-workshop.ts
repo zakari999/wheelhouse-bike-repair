@@ -47,6 +47,20 @@ export function validateWorkshop(catalogue: Catalogue): string[] {
         catalogue.services[included]?.pricing.kind === 'inspection-required'
       )
         errors.push(`${id}: inspection work cannot be included`);
+      const includedService = catalogue.services[included];
+      if (includedService?.pricing.kind === 'bike-dependent') {
+        for (const bike of BIKE_TYPES) {
+          const coveringOffered =
+            service.pricing.kind === 'fixed' ||
+            (service.pricing.kind === 'bike-dependent' &&
+              service.pricing.pricesByBikePesewas[bike] !== 'not-offered');
+          if (
+            coveringOffered &&
+            includedService.pricing.pricesByBikePesewas[bike] === 'not-offered'
+          )
+            errors.push(`${id}: cannot include ${included} for ${bike} bikes`);
+        }
+      }
     }
   }
 
