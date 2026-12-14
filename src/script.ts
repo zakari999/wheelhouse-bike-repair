@@ -1,8 +1,14 @@
-import { initRepairForm } from './repair-form.js';
+import { initRepairForm } from './repair-form.ts';
+import { renderWorkshop } from './render-workshop.ts';
+import { workshop } from './data/workshop.ts';
+import { buildQuoteSummary, formatGhs } from './quote.ts';
+import { BIKE_TYPES, SERVICE_IDS } from './types/workshop.ts';
+import type { BikeSelection, CategoryId, ServiceId } from './types/workshop.ts';
+import type { QuoteLine } from './quote.ts';
 
 // ==========================================================================
 // Wheelhouse Bike Repair — Interactive Behaviour & Lead Generation
-// Kumasi, Ghana | Accessible, Mobile-First JavaScript
+// Kumasi, Ghana | Accessible, Mobile-First TypeScript
 // ==========================================================================
 
 const CONTACT = {
@@ -11,32 +17,33 @@ const CONTACT = {
   email: 'wheelhouse@email.com'
 };
 
-// Quote estimator rules.
-// Services listed in REBUILD_INCLUDES are already covered by a full bike rebuild,
-// so they are not added to the total when the rebuild is selected.
-// Any other service stays priced separately. Names must match the checkbox values.
-const REBUILD_SERVICE = 'Full bike rebuild';
-const REBUILD_INCLUDES = [
-  'Puncture repair',
-  'Tyre & tube replacement',
-  'Brake overhaul',
-  'Basic tune-up'
-];
+function requiredElement<T extends HTMLElement>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`Required page element is missing: ${selector}`);
+  return element;
+}
 
-// Matches the generated estimate line so it can be replaced instead of duplicated.
-const ESTIMATE_LINE_PATTERN = /^Estimate: .* \(from GH₵ \d+\)$/;
+function isServiceId(value: string): value is ServiceId {
+  return (SERVICE_IDS as readonly string[]).includes(value);
+}
+
+function isBikeSelection(value: string): value is BikeSelection {
+  return value === 'other' || (BIKE_TYPES as readonly string[]).includes(value);
+}
+
+function isCategoryId(value: string | undefined): value is CategoryId {
+  return value !== undefined && Object.hasOwn(workshop.categoryLabels, value);
+}
 
 // --------------------------------------------------------------------------
 // 1. Mobile Navigation Menu
 // --------------------------------------------------------------------------
 function initNavigation() {
-  const menuToggle = document.querySelector('.menu-toggle');
-  const mainNav = document.querySelector('#main-nav');
-  const header = document.querySelector('.site-header');
+  const menuToggle = requiredElement<HTMLButtonElement>('.menu-toggle');
+  const mainNav = requiredElement<HTMLElement>('#main-nav');
+  const header = requiredElement<HTMLElement>('.site-header');
 
-  if (!menuToggle || !mainNav) return;
-
-  function setMenuState(open) {
+  function setMenuState(open: boolean): void {
     mainNav.classList.toggle('is-open', open);
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
@@ -62,14 +69,19 @@ function initNavigation() {
 
   // Close on outside click
   document.addEventListener('click', (e) => {
-    if (mainNav.classList.contains('is-open') && header && !header.contains(e.target)) {
+    if (
+      mainNav.classList.contains('is-open') &&
+      e.target instanceof Node &&
+      !header.contains(e.target)
+    ) {
       setMenuState(false);
     }
   });
 
   header.addEventListener('focusout', (event) => {
-    if (event.relatedTarget === null) return;
-    if (!header.contains(event.relatedTarget)) setMenuState(false);
+    const next = (event as FocusEvent).relatedTarget;
+    if (next === null) return;
+    if (next instanceof Node && !header.contains(next)) setMenuState(false);
   });
   window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
     if (event.matches) setMenuState(false);
@@ -80,25 +92,23 @@ function initNavigation() {
 // 2. Problem Selector & Service Filter (EE01 Create Criterion)
 // --------------------------------------------------------------------------
 function initServiceFilter() {
-  const problemButtons = document.querySelectorAll('.problem-card');
-  const serviceCards = [...document.querySelectorAll('.service-card')];
-  const filterNote = document.querySelector('#filter-note');
-  const resetBtn = document.querySelector('#reset-services');
-  const servicesSection = document.querySelector('#services');
-  const servicesHeading = document.querySelector('#services-title');
-  let noteTimer;
-  let scrollTimer;
+  const problemButtons = document.querySelectorAll<HTMLButtonElement>('.problem-card');
+  const serviceCards = [...document.querySelectorAll<HTMLElement>('.service-card')];
+  const filterNote = requiredElement<HTMLElement>('#filter-note');
+  const resetBtn = requiredElement<HTMLButtonElement>('#reset-services');
+  const servicesSection = requiredElement<HTMLElement>('#services');
+  const servicesHeading = requiredElement<HTMLElement>('#services-title');
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
+  let scrollTimer: ReturnType<typeof setTimeout> | undefined;
 
   if (!problemButtons.length || !serviceCards.length) return;
 
-  const categoryNames = {
-    tyre: 'Flat tyre',
-    brakes: 'Brake trouble',
-    gears: 'Slipping gears',
-    tuneup: 'General maintenance'
-  };
+  const categoryNames = workshop.categoryLabels;
 
-  function applyFilter(category, clickedButton) {
+  function applyFilter(
+    category: CategoryId | 'all',
+    clickedButton: HTMLButtonElement | null
+  ): void {
     clearTimeout(noteTimer);
     clearTimeout(scrollTimer);
     const isCurrentlyActive =
@@ -130,7 +140,7 @@ function initServiceFilter() {
     }
 
     // Filter to selected category
-    const matchedCards = [];
+    const matchedCards: HTMLElement[] = [];
     serviceCards.forEach((card) => {
       const isMatch = card.dataset.category === category;
       card.hidden = !isMatch;
@@ -198,7 +208,7 @@ function initServiceFilter() {
 
   problemButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      applyFilter(button.dataset.filter, button);
+      if (isCategoryId(button.dataset.filter)) applyFilter(button.dataset.filter, button);
     });
   });
 
@@ -214,8 +224,8 @@ function initServiceFilter() {
 // 3. Service Card to Booking Pre-selection
 // --------------------------------------------------------------------------
 function initServicePreselection() {
-  const serviceSelect = document.querySelector('#service-select');
-  const serviceLinks = document.querySelectorAll('a[data-service]');
+  const serviceSelect = requiredElement<HTMLSelectElement>('#service-select');
+  const serviceLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-service]');
 
   if (!serviceSelect || !serviceLinks.length) return;
 
@@ -238,7 +248,7 @@ function initServicePreselection() {
 // 5. Hero Image Offline Fallback Handler
 // --------------------------------------------------------------------------
 function initHeroFallback() {
-  const heroPhoto = document.querySelector('.hero-photo');
+  const heroPhoto = document.querySelector<HTMLImageElement>('.hero-photo');
   if (!heroPhoto) return;
 
   const showFallback = () => {
@@ -262,7 +272,7 @@ function initYear() {
 // 7. Floating Back to Top Button (Accessible Keyboard Navigation & Scroll)
 // --------------------------------------------------------------------------
 function initBackToTop() {
-  const backToTopBtn = document.querySelector('#back-to-top');
+  const backToTopBtn = requiredElement<HTMLButtonElement>('#back-to-top');
   if (!backToTopBtn) return;
 
   function toggleButton() {
@@ -281,7 +291,7 @@ function initBackToTop() {
       behavior: isReduced ? 'auto' : 'smooth'
     });
 
-    const topTarget = document.querySelector('#top') || document.body;
+    const topTarget = document.querySelector<HTMLElement>('#top') || document.body;
     if (topTarget) {
       topTarget.setAttribute('tabindex', '-1');
       topTarget.focus({ preventScroll: true });
@@ -290,245 +300,136 @@ function initBackToTop() {
 }
 
 // --------------------------------------------------------------------------
-// 8. Quote Estimator
+// 8. Bike-aware quote and enquiry builder
 // --------------------------------------------------------------------------
-function getChosenServices(checkboxes) {
-  const chosen = [];
-  for (let i = 0; i < checkboxes.length; i++) {
-    if (checkboxes[i].checked) {
-      chosen.push(checkboxes[i]);
-    }
-  }
-  return chosen;
-}
-
-function isServiceChosen(chosen, serviceName) {
-  for (let i = 0; i < chosen.length; i++) {
-    if (chosen[i].value === serviceName) {
-      return true;
-    }
-  }
-  return false;
-}
-
-// Services already covered by the full rebuild (empty when no rebuild is chosen)
-function getIncludedServices(chosen) {
-  const included = [];
-  if (isServiceChosen(chosen, REBUILD_SERVICE) === false) {
-    return included;
-  }
-
-  for (let i = 0; i < chosen.length; i++) {
-    if (REBUILD_INCLUDES.includes(chosen[i].value)) {
-      included.push(chosen[i]);
-    }
-  }
-  return included;
-}
-
-// Services that actually count towards the total
-function getBilledServices(chosen) {
-  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
-  const hasTyreReplacement = isServiceChosen(chosen, 'Tyre & tube replacement');
-  const billed = [];
-
-  for (let i = 0; i < chosen.length; i++) {
-    const serviceName = chosen[i].value;
-
-    if (hasRebuild && REBUILD_INCLUDES.includes(serviceName)) {
-      continue;
-    }
-
-    if (serviceName === 'Puncture repair' && hasTyreReplacement) {
-      continue;
-    }
-
-    billed.push(chosen[i]);
-  }
-
-  return billed;
-}
-
-function calculateTotal(chosen) {
-  const billed = getBilledServices(chosen);
-  let total = 0;
-
-  for (let i = 0; i < billed.length; i++) {
-    total = total + Number(billed[i].dataset.price);
-  }
-
-  return total;
-}
-
-function joinServiceNames(services, separator) {
-  let names = '';
-  for (let i = 0; i < services.length; i++) {
-    if (i > 0) {
-      names = names + separator;
-    }
-    names = names + services[i].value;
-  }
-  return names;
-}
-
-function getEstimateNote(chosen) {
-  const hasRebuild = isServiceChosen(chosen, REBUILD_SERVICE);
-  const included = getIncludedServices(chosen);
-  let note = '';
-
-  if (included.length > 0) {
-    note =
-      note +
-      'The full rebuild already covers ' +
-      joinServiceNames(included, ', ') +
-      ', so ' +
-      (included.length === 1 ? 'it is' : 'they are') +
-      ' not added to the price. ';
-  }
-
-  if (
-    hasRebuild === false &&
-    isServiceChosen(chosen, 'Puncture repair') &&
-    isServiceChosen(chosen, 'Tyre & tube replacement')
-  ) {
-    note = note + 'Puncture repair is not counted, because a new tube replaces the patch. ';
-  }
-
-  if (hasRebuild) {
-    const extras = [];
-    const billed = getBilledServices(chosen);
-    for (let i = 0; i < billed.length; i++) {
-      if (billed[i].value !== REBUILD_SERVICE) {
-        extras.push(billed[i]);
-      }
-    }
-
-    if (extras.length > 0) {
-      note = note + 'Priced separately: ' + joinServiceNames(extras, ', ') + '. ';
-    }
-
-    if (chosen.length > 1) {
-      note = note + 'Kwame will confirm what is needed.';
-    }
-  }
-
-  return note.trim();
-}
-
-function getMostExpensiveService(chosen) {
-  const billed = getBilledServices(chosen);
-  const candidates = billed.length > 0 ? billed : chosen;
-  let mostExpensive = candidates[0];
-  for (let i = 1; i < candidates.length; i++) {
-    if (Number(candidates[i].dataset.price) > Number(mostExpensive.dataset.price)) {
-      mostExpensive = candidates[i];
-    }
-  }
-  return mostExpensive;
-}
-
-function getEstimateLine(chosen, total) {
-  const serviceNames = joinServiceNames(getBilledServices(chosen), ' + ');
-  return 'Estimate: ' + serviceNames + ' (from GH₵ ' + total + ')';
-}
-
-// Replace the generated estimate line in the notes, keeping anything the customer typed
-function mergeEstimateIntoNotes(currentNotes, estimateLine) {
-  const lines = currentNotes.split('\n');
-  const result = [];
-  let replaced = false;
-
-  for (let i = 0; i < lines.length; i++) {
-    if (ESTIMATE_LINE_PATTERN.test(lines[i].trim())) {
-      if (replaced === false) {
-        result.push(estimateLine);
-        replaced = true;
-      }
-      continue;
-    }
-    result.push(lines[i]);
-  }
-
-  if (replaced === false) {
-    result.push(estimateLine);
-  }
-
-  return result.join('\n').trim();
-}
-
 function initQuoteEstimator() {
-  const checkboxes = document.querySelectorAll('input[name="estimate-service"]');
-  const totalText = document.querySelector('#estimate-total');
-  const summaryText = document.querySelector('#estimate-summary');
-  const applyButton = document.querySelector('#estimate-apply');
-  const serviceSelect = document.querySelector('#service-select');
-  const notesInput = document.querySelector('#repair-notes');
+  const bikeSelect = requiredElement<HTMLSelectElement>('#estimate-bike');
+  const checkboxes = [
+    ...document.querySelectorAll<HTMLInputElement>('input[name="estimate-service"]')
+  ];
+  const totalText = requiredElement<HTMLElement>('#estimate-total');
+  const summaryText = requiredElement<HTMLElement>('#estimate-summary');
+  const breakdown = requiredElement<HTMLElement>('#estimate-breakdown');
+  const applyButton = requiredElement<HTMLButtonElement>('#estimate-apply');
+  const serviceSelect = requiredElement<HTMLSelectElement>('#service-select');
+  const notesInput = requiredElement<HTMLTextAreaElement>('#repair-notes');
 
-  if (checkboxes.length === 0) {
-    return;
+  const saved: unknown = (() => {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem('wheelhouse-repair-draft-v1') || 'null');
+      return draft?.quoteDraft ?? draft?.quote;
+    } catch {
+      return null;
+    }
+  })();
+  if (
+    saved !== null &&
+    typeof saved === 'object' &&
+    'bikeType' in saved &&
+    typeof saved.bikeType === 'string' &&
+    isBikeSelection(saved.bikeType)
+  ) {
+    bikeSelect.value = saved.bikeType;
+    if ('selectedIds' in saved && Array.isArray(saved.selectedIds)) {
+      const restoredIds: unknown[] = saved.selectedIds;
+      checkboxes.forEach((box) => {
+        box.checked = restoredIds.includes(box.value);
+      });
+    }
   }
 
-  function updateEstimate() {
-    const chosen = getChosenServices(checkboxes);
-    const total = calculateTotal(chosen);
+  function selectedIds(): ServiceId[] {
+    return checkboxes
+      .filter((box) => box.checked)
+      .map((box) => box.value)
+      .filter(isServiceId);
+  }
 
-    totalText.textContent = 'GH₵ ' + total;
-
-    if (chosen.length === 0) {
-      summaryText.textContent = 'Tick at least one repair to see a starting price.';
+  function updateEstimate(changed = false) {
+    if (changed)
+      document.dispatchEvent(
+        new CustomEvent('quote:changed', {
+          detail: {
+            bikeType: isBikeSelection(bikeSelect.value) ? bikeSelect.value : '',
+            selectedIds: selectedIds()
+          }
+        })
+      );
+    breakdown.replaceChildren();
+    const selected = selectedIds();
+    if (!isBikeSelection(bikeSelect.value) || !selected.length) {
+      totalText.textContent = '—';
+      summaryText.textContent = 'Choose your bike type and repairs to see an honest breakdown.';
       applyButton.disabled = true;
       return;
     }
-
-    let repairWord = 'repairs';
-    if (chosen.length === 1) {
-      repairWord = 'repair';
-    }
-
-    let summary =
-      'Starting from GH₵ ' +
-      total +
-      ' for ' +
-      chosen.length +
-      ' ' +
-      repairWord +
-      '. The final price is confirmed after inspection.';
-
-    const note = getEstimateNote(chosen);
-    if (note !== '') {
-      summary = summary + ' ' + note;
-    }
-
-    summaryText.textContent = summary;
+    const quote = buildQuoteSummary(selected, bikeSelect.value);
+    totalText.textContent =
+      quote.pricedSubtotalPesewas === null
+        ? 'No priced work yet'
+        : formatGhs(quote.pricedSubtotalPesewas);
+    const unpriced = quote.lines.filter((line) =>
+      ['inspection', 'bike-check', 'not-offered'].includes(line.kind)
+    ).length;
+    summaryText.textContent = unpriced
+      ? 'The subtotal covers priced work only. Other items need Kwame to check the bike or cannot be offered for this bike type.'
+      : 'All selected work has a listed price. Kwame will confirm the final work and price.';
+    quote.lines.forEach((line) => {
+      const item = document.createElement('li');
+      const name = workshop.services[line.serviceId].name;
+      if (line.kind === 'priced')
+        item.textContent =
+          name + ': ' + formatGhs(line.amountPesewas) + (line.reason ? ' — ' + line.reason : '');
+      if (line.kind === 'inspection')
+        item.textContent = name + ': Priced after inspection. ' + line.reason;
+      if (line.kind === 'bike-check')
+        item.textContent = name + ': Bike check needed before pricing.';
+      if (line.kind === 'not-offered')
+        item.textContent = name + ': Not offered for this bike type.';
+      if (line.kind === 'included')
+        item.textContent = name + ': Included in ' + workshop.services[line.includedBy].name + '.';
+      breakdown.append(item);
+    });
     applyButton.disabled = false;
   }
 
-  for (let i = 0; i < checkboxes.length; i++) {
-    checkboxes[i].addEventListener('change', updateEstimate);
-  }
-
-  applyButton.addEventListener('click', function () {
-    const chosen = getChosenServices(checkboxes);
-    if (chosen.length === 0) {
-      return;
+  bikeSelect.addEventListener('change', () => updateEstimate(true));
+  checkboxes.forEach((box) => box.addEventListener('change', () => updateEstimate(true)));
+  document.addEventListener('quote:clear', () => {
+    bikeSelect.value = '';
+    checkboxes.forEach((box) => {
+      box.checked = false;
+    });
+    updateEstimate();
+  });
+  applyButton.addEventListener('click', () => {
+    const selected = selectedIds();
+    if (!isBikeSelection(bikeSelect.value) || !selected.length) return;
+    const quote = buildQuoteSummary(selected, bikeSelect.value);
+    const main =
+      quote.lines
+        .filter((line): line is Extract<QuoteLine, { kind: 'priced' }> => line.kind === 'priced')
+        .sort((a, b) => b.amountPesewas - a.amountPesewas)[0] ||
+      quote.lines.find((line) => line.kind !== 'included');
+    if (main) {
+      serviceSelect.value = workshop.services[main.serviceId].name;
+      serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
-
-    const mainService = getMostExpensiveService(chosen);
-    serviceSelect.value = mainService.value;
-    serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-    const estimateLine = getEstimateLine(chosen, calculateTotal(chosen));
-    notesInput.value = mergeEstimateIntoNotes(notesInput.value.trim(), estimateLine);
-    notesInput.dispatchEvent(new Event('input', { bubbles: true }));
-
+    document.dispatchEvent(
+      new CustomEvent('quote:applied', {
+        detail: { bikeType: bikeSelect.value, selectedIds: selected }
+      })
+    );
     notesInput.focus();
   });
+  updateEstimate();
 }
 
 // --------------------------------------------------------------------------
 // Initialize All Behaviors
 // --------------------------------------------------------------------------
 function init() {
+  renderWorkshop();
   initNavigation();
   initServiceFilter();
   initServicePreselection();
