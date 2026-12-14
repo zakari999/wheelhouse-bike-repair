@@ -7,8 +7,9 @@ import {
   readRequests,
   saveRequest,
   createDraftSaver,
-  safeRemove
-} from '../js/repair-form.js';
+  safeRemove,
+  makeMessage
+} from '../src/repair-form.ts';
 
 const request = {
   name: 'Review Test',
@@ -60,6 +61,17 @@ test('malformed history is filtered and repeated complete enquiries are deduplic
   assert.deepEqual(readRequests(), [request]);
   saveRequest({ ...request, notes: 'New issue' });
   assert.equal(readRequests().length, 2);
+});
+test('different bike-aware selections are saved and reflected in the message', () => {
+  globalThis.window = { localStorage: storage() };
+  const road = { ...request, quote: { bikeType: 'road', selectedIds: ['gear-overhaul'] } };
+  const mountain = { ...request, quote: { bikeType: 'mountain', selectedIds: ['gear-overhaul'] } };
+  assert.equal(saveRequest(road), true);
+  assert.equal(saveRequest(mountain), true);
+  assert.equal(readRequests().length, 2);
+  assert.match(makeMessage(mountain), /Bike type: mountain/);
+  assert.match(makeMessage(mountain), /Gear system overhaul: GH₵ 190/);
+  assert.doesNotMatch(makeMessage(mountain), /GH₵ 170/);
 });
 test('storage access denial is handled, including the window getter', () => {
   globalThis.window = {};
