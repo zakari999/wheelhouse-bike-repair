@@ -1598,6 +1598,13 @@ textarea.has-error:focus {
   pointer-events: auto;
 }
 
+.price-reason {
+  display: block;
+  max-width: 24ch;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+
 /* ==========================================================================
    Responsive Breakpoints & Accessibility Overrides
    ========================================================================== */

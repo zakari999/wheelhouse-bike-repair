@@ -1,4 +1,5 @@
 import { initRepairForm } from './repair-form.js';
+import { renderCatalogue } from './render-catalogue.js';
 
 // ==========================================================================
 // Wheelhouse Bike Repair — Interactive Behaviour & Lead Generation
@@ -476,6 +477,7 @@ function initQuoteEstimator() {
 // Initialize All Behaviors
 // --------------------------------------------------------------------------
 function init() {
+  renderCatalogue();
   initNavigation();
   initServiceFilter();
   initServicePreselection();
