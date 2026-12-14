@@ -50,7 +50,7 @@ Requires **Node.js 22.22.2 or newer** (or 24.15+ / 26+). The exact range is in t
    |---|---|---|
    | `*.html` | `htmlhint`, then `prettier --write` | Duplicate `id`s (which break `aria-labelledby` and nav anchors), unclosed tags, missing `alt` text |
    | `css/**/*.css` | `stylelint --fix`, then `prettier --write` | Invalid properties, duplicate selectors, typos like `colr:` |
-   | `*.js` (any folder, including root config files like `vite.config.js`) | `eslint --fix`, then `prettier --write` | Undefined variables, `==` instead of `===`, unused code, and syntax errors in build config that would otherwise only surface in CI |
+   | `*.js` and `*.ts` | `eslint --fix`, then `prettier --write` | Undefined variables, `==` instead of `===`, unused code, and syntax errors in build config that would otherwise only surface in CI |
 
    Fixable problems (formatting, simple lint rules) are fixed and re-staged automatically. Anything that can't be fixed automatically **aborts the commit** with the error, so it never enters the history.
 
@@ -77,10 +77,10 @@ Requires **Node.js 22.22.2 or newer** (or 24.15+ / 26+). The exact range is in t
 **What it enforces.**
 
 - **What / Why / How to test:** the reviewer can reproduce the change in a few minutes instead of reverse-engineering it from the diff.
-- **Author checklist:** branch naming, AmaliTech commit rules, "the hook ran", and two project-specific checks. One is that each `data-service` value matches a booking-form `<option>`: a mismatch silently breaks the "click a service and the form is pre-filled" feature, which no linter can detect.
+- **Author checklist:** branch naming, AmaliTech commit rules, "the hook ran", and project-specific checks. The typed catalogue now generates service cards and booking options together; a reviewer checks that each pricing category and quote still matches Kwame's real rules, which a type checker cannot establish.
 - **Blocking vs Optional:** reviewers must label every comment and explain the practical consequence. Authors then know what has to be fixed before merging and what is a suggestion, so PRs don't stall on preferences or merge with real problems.
 
-**Why it belongs permanently.** Each new contributor sees the expected standard the first time they open a pull request, without needing a walkthrough. The checklist also keeps a record of the project's non-obvious rules, like the `data-service` match, long after the people who learned them have moved on.
+**Why it belongs permanently.** Each new contributor sees the expected standard the first time they open a pull request, without needing a walkthrough. The checklist also keeps a record of the project's non-obvious pricing rules, long after the people who learned them have moved on.
 
 ---
 
@@ -89,13 +89,13 @@ Requires **Node.js 22.22.2 or newer** (or 24.15+ / 26+). The exact range is in t
 ```
 feature/<name>  ──commit──▶  pre-commit hook (lint-staged)
        │                         └─ fails? fix, then commit again
-       └──push──▶  PR into develop (template)  ──▶  CI: lint, format, build
+       └──push──▶  PR into develop (template)  ──▶  CI: lint, format, typecheck, data validation, build
                                                  ──▶  peer review: Blocking / Optional
                                                  ──▶  merge commit, delete branch
 develop ──PR──▶ main  ──▶  CI builds dist/  ──▶  GitHub Pages
 ```
 
-1. Branch from `develop`: `feature/<short-description>`.
+1. Branch from `develop`: `feature/<short-description>`. Keep each commit to one related change.
 2. Commit with AmaliTech prefixes. The hook checks staged files.
 3. Open a PR into `develop` and fill in the template.
 4. CI must be green, and every Blocking comment must be resolved.
