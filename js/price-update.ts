@@ -348,8 +348,7 @@ export function initPriceUpdateForm(): void {
     ].join('\n');
 
     // Prepare the WhatsApp message.
-    messageLink.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
-
+    messageLink.href = `https://wa.me/233244000001?text=${encodeURIComponent(message)}`;
     // Clear all inputs, errors and previews.
     inputs.forEach((input) => {
       input.value = '';
