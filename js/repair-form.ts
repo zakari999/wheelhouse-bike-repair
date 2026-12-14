@@ -1,20 +1,25 @@
 const DRAFT_KEY = 'wheelhouse-repair-draft-v1';
 const REQUESTS_KEY = 'wheelhouse-prepared-requests-v1';
 
-function localDate() {
+type Contact = { whatsappInternational: string; phoneDisplay: string; email: string };
+type FieldKey = 'name' | 'phone' | 'service' | 'notes' | 'date' | 'time';
+type ErrorKey = Exclude<FieldKey, 'notes'>;
+type RequestData = Record<FieldKey, string>;
+
+function localDate(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-function readStored(storage, key, fallback) {
+function readStored(storage: Storage, key: string, fallback: unknown): unknown {
   try {
-    return JSON.parse(storage.getItem(key)) ?? fallback;
+    return JSON.parse(storage.getItem(key) ?? 'null') ?? fallback;
   } catch {
     return fallback;
   }
 }
 
-function writeStored(storage, key, value) {
+function writeStored(storage: Storage, key: string, value: unknown): boolean {
   try {
     storage.setItem(key, JSON.stringify(value));
     return true;
@@ -23,7 +28,19 @@ function writeStored(storage, key, value) {
   }
 }
 
-function makeMessage(data) {
+function readRequests(): RequestData[] {
+  const saved = readStored(localStorage, REQUESTS_KEY, []);
+  return Array.isArray(saved) ? (saved as RequestData[]) : [];
+}
+
+// Find an element the form cannot work without
+function find<T extends Element>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
+  if (!element) throw new Error(`Missing element: ${selector}`);
+  return element;
+}
+
+function makeMessage(data: RequestData): string {
   return [
     'Hello Wheelhouse! I would like to enquire about a bike repair.',
     `Name: ${data.name}`,
@@ -37,60 +54,62 @@ function makeMessage(data) {
     .join('\n');
 }
 
-export function initRepairForm(contact) {
-  const form = document.querySelector('#repair-form');
+export function initRepairForm(contact: Contact): void {
+  const form = document.querySelector<HTMLFormElement>('#repair-form');
   if (!form) return;
 
   const fields = {
-    name: form.querySelector('#customer-name'),
-    phone: form.querySelector('#customer-phone'),
-    service: form.querySelector('#service-select'),
-    notes: form.querySelector('#repair-notes'),
-    date: form.querySelector('#dropoff-date'),
-    time: form.querySelector('#dropoff-time')
+    name: find<HTMLInputElement>(form, '#customer-name'),
+    phone: find<HTMLInputElement>(form, '#customer-phone'),
+    service: find<HTMLSelectElement>(form, '#service-select'),
+    notes: find<HTMLTextAreaElement>(form, '#repair-notes'),
+    date: find<HTMLInputElement>(form, '#dropoff-date'),
+    time: find<HTMLSelectElement>(form, '#dropoff-time')
   };
-  const errors = {
-    name: form.querySelector('#name-error'),
-    phone: form.querySelector('#phone-error'),
-    service: form.querySelector('#service-error'),
-    date: form.querySelector('#date-error'),
-    time: form.querySelector('#time-error')
+  const errors: Record<ErrorKey, HTMLElement> = {
+    name: find<HTMLElement>(form, '#name-error'),
+    phone: find<HTMLElement>(form, '#phone-error'),
+    service: find<HTMLElement>(form, '#service-error'),
+    date: find<HTMLElement>(form, '#date-error'),
+    time: find<HTMLElement>(form, '#time-error')
   };
-  const formStatus = form.querySelector('#form-status');
-  const draftStatus = form.querySelector('#draft-status');
-  const clearDraft = form.querySelector('#clear-draft');
-  const summary = document.querySelector('#enquiry-summary');
-  const summaryHeading = document.querySelector('#enquiry-summary-title');
-  const summaryWhatsapp = document.querySelector('#summary-whatsapp');
-  const summaryEmail = document.querySelector('#summary-email');
-  const summaryCopy = document.querySelector('#summary-copy');
-  const summaryStatus = document.querySelector('#summary-status');
-  const requestList = document.querySelector('#service-request-list');
-  const clearRequests = document.querySelector('#clear-requests');
+  const fieldKeys = Object.keys(fields) as FieldKey[];
+  const errorKeys = Object.keys(errors) as ErrorKey[];
+  const formStatus = find<HTMLElement>(form, '#form-status');
+  const draftStatus = find<HTMLElement>(form, '#draft-status');
+  const clearDraft = find<HTMLButtonElement>(form, '#clear-draft');
+  const summary = find<HTMLElement>(document, '#enquiry-summary');
+  const summaryHeading = document.querySelector<HTMLElement>('#enquiry-summary-title');
+  const summaryWhatsapp = find<HTMLAnchorElement>(document, '#summary-whatsapp');
+  const summaryEmail = find<HTMLAnchorElement>(document, '#summary-email');
+  const summaryCopy = find<HTMLButtonElement>(document, '#summary-copy');
+  const summaryStatus = find<HTMLElement>(document, '#summary-status');
+  const requestList = find<HTMLUListElement>(document, '#service-request-list');
+  const clearRequests = find<HTMLButtonElement>(document, '#clear-requests');
   let currentMessage = '';
 
-  function dataFromForm() {
+  function dataFromForm(): RequestData {
     return Object.fromEntries(
       Object.entries(fields).map(([key, field]) => [key, field.value.trim()])
-    );
+    ) as RequestData;
   }
 
-  function setError(key, message) {
+  function setError(key: ErrorKey, message: string) {
     fields[key].classList.toggle('has-error', Boolean(message));
     if (message) fields[key].setAttribute('aria-invalid', 'true');
     else fields[key].removeAttribute('aria-invalid');
     errors[key].textContent = message;
   }
 
-  function validate(data) {
+  function validate(data: RequestData): ErrorKey | undefined {
     const phone = data.phone.replace(/[\s-]/g, '');
     const day = data.date ? new Date(`${data.date}T12:00:00`) : null;
     const validDate =
       day && !Number.isNaN(day.getTime()) && day.getDay() !== 0 && data.date >= localDate();
-    const validTime = [...fields.time.options].some(
+    const validTime = Array.from(fields.time.options).some(
       (option) => option.value === data.time && option.value
     );
-    const messages = {
+    const messages: Record<ErrorKey, string> = {
       name: data.name ? '' : 'Please enter your name.',
       phone: /^(?:0|\+2330?)[235]\d{8}$/.test(phone)
         ? ''
@@ -102,16 +121,15 @@ export function initRepairForm(contact) {
     if (validDate && data.date === localDate() && data.time) {
       const now = new Date();
       const minutes = now.getHours() * 60 + now.getMinutes();
-      const [hour, minute] = data.time.split(':').map(Number);
+      const [hour = 0, minute = 0] = data.time.split(':').map(Number);
       if (hour * 60 + minute <= minutes) messages.time = 'Choose a future time today.';
     }
-    Object.entries(messages).forEach(([key, message]) => setError(key, message));
-    return Object.keys(messages).find((key) => messages[key]);
+    errorKeys.forEach((key) => setError(key, messages[key]));
+    return errorKeys.find((key) => messages[key]);
   }
 
   function renderRequests() {
-    const saved = readStored(localStorage, REQUESTS_KEY, []);
-    const requests = Array.isArray(saved) ? saved : [];
+    const requests = readRequests();
     requestList.replaceChildren();
     if (!requests.length) {
       const empty = document.createElement('li');
@@ -130,8 +148,10 @@ export function initRepairForm(contact) {
   fields.date.min = localDate();
   const draft = readStored(sessionStorage, DRAFT_KEY, null);
   if (draft && typeof draft === 'object') {
-    Object.entries(fields).forEach(([key, field]) => {
-      if (typeof draft[key] === 'string') field.value = draft[key];
+    const values = draft as Partial<Record<FieldKey, unknown>>;
+    fieldKeys.forEach((key) => {
+      const value = values[key];
+      if (typeof value === 'string') fields[key].value = value;
     });
     draftStatus.textContent = 'Your unfinished draft was restored from this tab.';
   }
@@ -140,8 +160,8 @@ export function initRepairForm(contact) {
   form.addEventListener('input', (event) => {
     summary.hidden = true;
     currentMessage = '';
-    const key = Object.keys(fields).find((fieldKey) => fields[fieldKey] === event.target);
-    if (key && errors[key]) setError(key, '');
+    const key = fieldKeys.find((fieldKey) => fields[fieldKey] === event.target);
+    if (key && key !== 'notes') setError(key, '');
     if (formStatus.classList.contains('error')) formStatus.textContent = '';
     formStatus.className = 'form-status';
     draftStatus.textContent = writeStored(sessionStorage, DRAFT_KEY, dataFromForm())
@@ -150,8 +170,8 @@ export function initRepairForm(contact) {
   });
   form.addEventListener('change', (event) => {
     form.dispatchEvent(new Event('input', { bubbles: false }));
-    const key = Object.keys(fields).find((fieldKey) => fields[fieldKey] === event.target);
-    if (key && errors[key]) setError(key, '');
+    const key = fieldKeys.find((fieldKey) => fields[fieldKey] === event.target);
+    if (key && key !== 'notes') setError(key, '');
   });
 
   form.addEventListener('submit', (event) => {
@@ -177,10 +197,9 @@ export function initRepairForm(contact) {
       'Enquiry ready. Open WhatsApp, copy the request, or open email to send it.';
     summaryStatus.textContent = '';
 
-    const saved = readStored(localStorage, REQUESTS_KEY, []);
-    const requests = Array.isArray(saved) ? saved : [];
+    const requests = readRequests();
     const latest = requests[requests.length - 1];
-    const isDuplicate = latest && Object.keys(fields).every((key) => latest[key] === data[key]);
+    const isDuplicate = latest && fieldKeys.every((key) => latest[key] === data[key]);
     const stored =
       isDuplicate || writeStored(localStorage, REQUESTS_KEY, [...requests.slice(-19), data]);
     if (!stored) summaryStatus.textContent = 'This request could not be saved on this device.';
@@ -192,7 +211,7 @@ export function initRepairForm(contact) {
     }
     draftStatus.textContent = '';
 
-    let popup;
+    let popup: Window | null;
     try {
       popup = window.open(whatsappUrl, '_blank');
       if (popup) popup.opener = null;
@@ -222,7 +241,7 @@ export function initRepairForm(contact) {
   });
   clearDraft.addEventListener('click', () => {
     form.reset();
-    Object.keys(errors).forEach((key) => setError(key, ''));
+    errorKeys.forEach((key) => setError(key, ''));
     try {
       sessionStorage.removeItem(DRAFT_KEY);
     } catch {
