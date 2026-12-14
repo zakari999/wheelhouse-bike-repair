@@ -21,20 +21,13 @@
 
 - **Why these rules matter:** They help prevent missing information, incorrect prices, forgotten bicycle types and customers being charged twice for work already covered by another service.
 
-## 2. Additional Improvement: Bike-Aware Quote and Enquiry Builder
+## 2. Additional Improvement: Workshop Price Update Form
 
-- Previously, the estimator used prices entered separately from the main service information.
-
-- With the structured catalogue, the estimator can now use the actual service information to calculate prices based on the customer's bicycle type.
-
-- Customers can select their bicycle type and the repairs they need.
-
-- The estimator displays applicable prices, identifies jobs that require inspection and explains when a service is unavailable for a particular bicycle.
-
-- It also prevents customers from being charged twice for work already covered by another selected service.
-
-- Customers can prepare an enquiry containing their bicycle type, selected repairs, priced subtotal and jobs that still need inspection.
-
-- **Business value:** Customers get a better idea of possible costs before visiting the workshop, while Kwame receives clearer enquiries and can better understand what each customer needs.
-
-- The displayed subtotal is not a final price because some repairs may still require inspection and confirmation.
+- **Purpose:** Provides Kwame with a simple form for preparing workshop price updates without manually searching through the service catalogue.
+- **Price generation:** Automatically generates price fields from the structured service catalogue, including fixed-price services and bicycle-specific prices.
+- **Price validation:** Checks that entered prices are valid and greater than zero.
+- **Price preview:** Displays the existing price alongside the proposed new price so Kwame can review changes before preparing the request.
+- **WhatsApp message generation:** Creates a message containing only services whose prices have changed, making it easier to communicate updates to the developer.
+- **Benefit:** Reduces manual work, helps prevent incorrect price communication and makes price updates easier to review.
+- **Important limitation:** The form only prepares the price update request. The developer must update the service catalogue and publish the website before the new prices appear to customers.
+- **Validation limitation:** The current validation and login checks are dummy implementations for testing purposes. Full authentication and server-side validation will be implemented once the backend is established.
