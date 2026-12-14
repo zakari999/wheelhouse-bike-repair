@@ -1,3 +1,4 @@
+import { initPriceUpdateForm } from './price-update.js';
 import { initQuoteEstimator } from './estimator.js';
 import { renderCatalogue } from './render-catalogue.js';
 import { initRepairForm } from './repair-form.js';
@@ -287,6 +288,7 @@ function initBackToTop() {
 // --------------------------------------------------------------------------
 function init() {
   renderCatalogue();
+  initPriceUpdateForm();
   initNavigation();
   initServiceFilter();
   initServicePreselection();
