@@ -6,7 +6,7 @@
 
 - **What a service means:** A service represents a specific repair or maintenance job offered by the workshop. It contains a name, description, category, icon, pricing information and a list of other jobs it covers.
 
-- **Three pricing types:** 
+- **Three pricing types:**
   - Fixed price – the price stays the same for all supported bicycle types.
   - Bike-dependent price – the price changes depending on the bicycle type.
   - Inspection required – Kwame must examine the bicycle before giving a price.
@@ -30,4 +30,4 @@
 - **WhatsApp message generation:** Creates a message containing only services whose prices have changed, making it easier to communicate updates to the developer.
 - **Benefit:** Reduces manual work, helps prevent incorrect price communication and makes price updates easier to review.
 - **Important limitation:** The form only prepares the price update request. The developer must update the service catalogue and publish the website before the new prices appear to customers.
-- **Validation limitation:** The current validation and login checks are dummy implementations for testing purposes. Full authentication and server-side validation will be implemented once the backend is established.
+- **Validation limitation:** The login is only a client-side gate, not secure authentication. The form validates entered amounts in the browser; a publishing workflow would need server-side checks.

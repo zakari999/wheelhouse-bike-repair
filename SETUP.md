@@ -67,14 +67,16 @@ Use `npm run dev` for local development with live reload, `npm run build` to bun
 | Script                 | Command                                                 | Purpose                                                               |
 | :--------------------- | :------------------------------------------------------ | :-------------------------------------------------------------------- |
 | `npm run dev`          | `vite`                                                  | Starts the local Vite development server with live reload             |
-| `npm run build`        | `vite build`                                            | Bundles and hashes assets into `dist/` for GitHub Pages               |
+| `npm run build`        | `typecheck && validate:data && vite build`             | Checks types and catalogue rules, then bundles `dist/`                |
 | `npm run preview`      | `vite preview`                                          | Serves the production `dist/` bundle locally                          |
 | `npm run lint:html`    | `htmlhint index.html`                                   | Checks HTML syntax, alt text, ID uniqueness, and SVG `viewBox` casing |
 | `npm run lint:css`     | `stylelint "css/**/*.css"`                              | Validates stylesheets against `.stylelintrc.json`                     |
-| `npm run lint:js`      | `eslint "js/**/*.js"`                                   | Lints browser JavaScript in `js/**/*.js` via flat config              |
-| `npm run lint`         | `lint:html && lint:css && lint:js`                      | Runs all three linters sequentially                                   |
-| `npm run format:check` | `prettier --check "*.html" "css/**/*.css" "js/**/*.js"` | Verifies Prettier code style without modifying files                  |
-| `npm run format`       | `prettier --write "*.html" "css/**/*.css" "js/**/*.js"` | Formats HTML, CSS, and JS files in place                              |
+| `npm run lint:code`    | `eslint` on `src`, `scripts`, tests, and config         | Lints TypeScript and JavaScript                                       |
+| `npm run lint`         | `lint:html && lint:css && lint:code && test`            | Runs lint and Node tests                                              |
+| `npm run typecheck`    | `tsc --noEmit`                                         | Checks strict TypeScript without writing output                      |
+| `npm run validate:data` | `node scripts/validate-data.js`                       | Rejects invalid catalogue values and inclusion rules                |
+| `npm run format:check` | `prettier --check` on HTML, CSS, TS, and JS            | Verifies Prettier code style                                          |
+| `npm run format`       | `prettier --write` on HTML, CSS, TS, and JS            | Formats current source files                                          |
 | `npm run prepare`      | `husky`                                                 | Activates Git pre-commit hooks automatically on `npm install`         |
 
 ## 5. Tooling Configuration Files
@@ -135,3 +137,7 @@ Defined in [.github/workflows/ci.yml](.github/workflows/ci.yml).
 ### One-Time Repository Setting
 
 In the GitHub repository, **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions** so merges to `main` deploy automatically via the workflow.
+
+## Current TypeScript workshop module
+
+The EE05 work moved current browser logic to `src/*.ts` and added `src/data/workshop.ts`. `npm run build` now runs `tsc --noEmit` and `npm run validate:data` before Vite. `npm run lint:code` covers TypeScript, test JavaScript, and config files. Earlier JavaScript paths and script tables above document the pre-migration setup. See [docs/ee05/implementation.md](docs/ee05/implementation.md).

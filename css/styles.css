@@ -736,6 +736,12 @@ textarea:focus-visible {
   letter-spacing: -1px;
   color: var(--ink);
 }
+.service-bottom .service-price-reason {
+  max-width: 260px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
 .service-link {
   width: 40px;
   height: 40px;
@@ -824,6 +830,21 @@ textarea:focus-visible {
   margin: 0;
   padding: 0;
 }
+.estimate-bike-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.estimate-bike-label select {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #afc1b1;
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--ink);
+}
 .estimator-options legend {
   padding: 0;
 }
@@ -865,6 +886,16 @@ textarea:focus-visible {
   font-size: 14px;
   line-height: 1.6;
   margin: 8px 0 22px;
+}
+.estimate-breakdown {
+  padding-left: 20px;
+  margin: 0 0 24px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.estimate-breakdown li + li {
+  margin-top: 7px;
 }
 #estimate-apply:disabled {
   opacity: 0.55;
@@ -1282,6 +1313,15 @@ textarea:focus-visible {
 }
 .field-error:not(:empty) {
   display: block;
+}
+.inspection-context {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid #315b39;
+  background: #f0f5e9;
+  color: #284638;
+  font-size: 14px;
+  line-height: 1.6;
 }
 input.has-error,
 select.has-error,

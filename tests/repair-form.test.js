@@ -7,8 +7,9 @@ import {
   readRequests,
   saveRequest,
   createDraftSaver,
-  safeRemove
-} from '../js/repair-form.ts';
+  safeRemove,
+  makeMessage
+} from '../src/repair-form.ts';
 
 const request = {
   name: 'Review Test',
@@ -60,6 +61,35 @@ test('malformed history is filtered and repeated complete enquiries are deduplic
   assert.deepEqual(readRequests(), [request]);
   saveRequest({ ...request, notes: 'New issue' });
   assert.equal(readRequests().length, 2);
+});
+test('different bike-aware selections are saved and reflected in the message', () => {
+  globalThis.window = { localStorage: storage() };
+  const road = { ...request, quote: { bikeType: 'road', selectedIds: ['gear-overhaul'] } };
+  const mountain = { ...request, quote: { bikeType: 'mountain', selectedIds: ['gear-overhaul'] } };
+  assert.equal(saveRequest(road), true);
+  assert.equal(saveRequest(mountain), true);
+  assert.equal(readRequests().length, 2);
+  assert.match(makeMessage(mountain), /Bike type: mountain/);
+  assert.match(makeMessage(mountain), /Gear system overhaul: GH₵ 190/);
+  assert.doesNotMatch(makeMessage(mountain), /GH₵ 170/);
+});
+test('inspection guide context reaches the enquiry and saved requests', () => {
+  globalThis.window = { localStorage: storage() };
+  const inspection = {
+    title: 'Wobbly wheels & creaks',
+    reason: 'The work depends on how bent the wheel or how worn the bearings are.'
+  };
+  const guided = { ...request, service: 'Not sure — need an inspection', inspection };
+  assert.match(makeMessage(guided), /Inspection enquiry: Wobbly wheels & creaks/);
+  assert.match(makeMessage(guided), /Why inspection is needed: The work depends/);
+  assert.equal(saveRequest(guided), true);
+  assert.deepEqual(readRequests(), [guided]);
+  assert.equal(saveRequest({ ...guided, inspection: null }), true);
+  assert.equal(readRequests().length, 2);
+  assert.equal(
+    isRequest({ ...guided, inspection: { title: '', reason: inspection.reason } }),
+    false
+  );
 });
 test('storage access denial is handled, including the window getter', () => {
   globalThis.window = {};
@@ -115,7 +145,8 @@ test('feedback is a live region and each validated field references an existing 
     ['dropoff-date', 'date-error'],
     ['dropoff-time', 'time-error']
   ]) {
-    assert.match(html, new RegExp(`id="${id}"[^>]*aria-describedby="${error}"`));
+    assert.match(html, new RegExp(`id="${id}"[^>]*aria-describedby="${error}(?: [^"]+)?"`));
     assert.match(html, new RegExp(`id="${error}" role="alert"`));
   }
+  assert.match(html, /id="inspection-context"[^>]*role="status"/);
 });

@@ -1,19 +1,17 @@
-// The one place for services, prices and repair guides. Amounts are in pesewas.
-// Mountain prices, the BMX rule and the reasons are made-up sample values.
-import type { Catalogue } from './catalogue-types.js';
+import type { Catalogue } from '../types/workshop.ts';
 
-export const catalogue: Catalogue = {
+// Lab assumptions. Kwame must confirm these prices and service rules before a real launch.
+export const workshop = {
   pricesUpdated: '2026-11',
   storageFeePerDayPesewas: 1000,
   categoryLabels: {
-    tuneup: 'Maintenance',
-    tyre: 'Wheels',
-    brakes: 'Safety',
-    gears: 'Drivetrain',
-    rebuild: 'Restoration',
-    custom: 'Make it yours'
+    tuneup: 'General maintenance',
+    tyre: 'Flat tyre',
+    brakes: 'Brake trouble',
+    gears: 'Slipping gears',
+    rebuild: 'Full rebuild',
+    custom: 'Custom work'
   },
-  // Cards appear in this order
   services: {
     'basic-tune-up': {
       name: 'Basic tune-up',
@@ -41,7 +39,7 @@ export const catalogue: Catalogue = {
       icon: 'circle-plus',
       pricing: {
         kind: 'inspection-required',
-        reason: 'Kwame needs to see which brake system you have and what is worn.'
+        reason: 'Kwame needs to inspect the brake system and worn parts before pricing this work.'
       },
       includes: []
     },
@@ -61,7 +59,7 @@ export const catalogue: Catalogue = {
           children: 17000
         },
         reason:
-          'Mountain bikes take longer to set up, and BMX bikes usually have no gears to overhaul.'
+          'Mountain bike gears can take longer to set up. BMX bikes generally have no gear system to overhaul.'
       },
       includes: []
     },
@@ -80,14 +78,13 @@ export const catalogue: Catalogue = {
           bmx: 40000,
           children: 40000
         },
-        reason: 'Mountain bikes have suspension and more parts to strip and refit.'
+        reason: 'Mountain bikes may have suspension and more parts to strip and refit.'
       },
       includes: ['basic-tune-up', 'tyre-tube-replacement', 'puncture-repair']
     },
     'puncture-repair': {
       name: 'Puncture repair',
-      description:
-        'A quick patch for a punctured tube while you wait, plus a check of the tyre for whatever caused it.',
+      description: 'A quick patch for a punctured tube, plus a check of the tyre for the cause.',
       category: 'tyre',
       icon: 'cross',
       pricing: { kind: 'fixed', amountPesewas: 3000 },
@@ -112,7 +109,7 @@ export const catalogue: Catalogue = {
       icon: 'arrow',
       pricing: {
         kind: 'inspection-required',
-        reason: 'The price depends on the parts and setup you choose.'
+        reason: 'The price depends on the parts and setup you choose with Kwame.'
       },
       includes: [],
       highlight: true
@@ -120,63 +117,63 @@ export const catalogue: Catalogue = {
   },
   repairGuides: [
     {
-      topic: 'Punctures',
+      topic: 'PUNCTURES',
       turnaround: '20–30 mins',
       title: 'Puncture & tyre wear',
       explanation:
         'Soft tyres or mid-ride flats. Kwame checks inside the casing for thorns or glass, inspects the rim strip, and fits a fresh tube.',
       tip: 'Keep tyres inflated near sidewall pressure to stop pinch flats.',
       image: {
-        src: 'assets/repair-punctures.jpg',
+        src: new URL('../../assets/repair-punctures.jpg', import.meta.url).href,
         alt: 'Kwame inspecting bicycle tyre tread wear and checking for puncture damage'
       },
       linkText: 'Book tyre repair',
       target: { kind: 'service', serviceId: 'tyre-tube-replacement' }
     },
     {
-      topic: 'Brakes',
+      topic: 'BRAKES',
       turnaround: '1–2 hrs',
       title: 'Noisy or weak brakes',
       explanation:
         'Squealing pads, spongy levers, or rubbing blocks. Covers rim cleaning, fresh pads and inner cables, caliper centering, and bleed checks.',
       tip: 'Swap worn pads early before metal backing plates score the rim.',
       image: {
-        src: 'assets/repair-brakes.jpg',
+        src: new URL('../../assets/repair-brakes.jpg', import.meta.url).href,
         alt: 'Kwame adjusting a bicycle disc brake caliper with a hex key'
       },
       linkText: 'Book brake check',
       target: { kind: 'service', serviceId: 'brake-overhaul' }
     },
     {
-      topic: 'Gears',
+      topic: 'GEARS',
       turnaround: 'Same day',
       title: 'Skipping chains & gears',
       explanation:
         'Chains jumping under load or stiff shifters. We straighten derailleur hangers, flush cable grit, index stops, and road-test shifting.',
       tip: 'Wiping road dust off the chain weekly doubles drivetrain life.',
       image: {
-        src: 'assets/repair-gears.jpg',
+        src: new URL('../../assets/repair-gears.jpg', import.meta.url).href,
         alt: 'Kwame tuning a rear bicycle derailleur and cassette gears'
       },
       linkText: 'Book gear repair',
       target: { kind: 'service', serviceId: 'gear-overhaul' }
     },
     {
-      topic: 'Wheels',
+      topic: 'WHEELS',
       turnaround: 'Half day',
       title: 'Wobbly wheels & creaks',
       explanation:
         'Buckled rims rubbing pads or clicking cranks. We balance spoke tension on the truing stand and repack hub or bottom bracket bearings.',
       tip: 'Fix loose spokes promptly before pothole hits bend the alloy rim.',
       image: {
-        src: 'assets/repair-wheels.jpg',
+        src: new URL('../../assets/repair-wheels.jpg', import.meta.url).href,
         alt: 'Kwame truing a bicycle wheel rim on the workshop truing stand'
       },
-      linkText: 'Book wheel truing',
+      linkText: 'Ask about wheel truing',
       target: {
         kind: 'inspection-enquiry',
         reason: 'The work depends on how bent the wheel or how worn the bearings are.'
       }
     }
   ]
-};
+} as const satisfies Catalogue;

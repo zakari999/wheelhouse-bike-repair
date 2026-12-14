@@ -338,8 +338,8 @@
             </div>
             <div class="services-intro">
               <p>
-                From quick fixes to complete rebuilds, we&rsquo;ll help you get the most out of your
-                ride. Some jobs have a set price; others depend on your bike or need a look first.
+                From quick fixes to complete rebuilds, each job shows whether its price is known,
+                depends on your bike, or needs inspection.
               </p>
               <button class="text-button" type="button" id="reset-services" hidden>
                 View all services
@@ -355,7 +355,6 @@
           <div class="services-grid" id="services-grid"></div>
 
           <p class="pricing-footnote" id="pricing-footnote"></p>
-          .
         </div>
       </section>
 
@@ -366,35 +365,41 @@
             <span class="section-kicker">PLAN YOUR REPAIR</span>
             <h2 id="estimate-title">Need more than<br /><em>one repair?</em></h2>
             <p>
-              Tick everything your bike needs to see what has a price and what Kwame needs to see
-              first.
+              Choose your bike type and repairs. We show a priced subtotal and list work that needs
+              Kwame to inspect your bike before quoting.
             </p>
           </div>
 
           <div class="form-card">
-            <label for="estimate-bike">
-              Your bike type
-              <select id="estimate-bike">
+            <label for="estimate-bike" class="estimate-bike-label">
+              Bike type
+              <select id="estimate-bike" aria-describedby="estimate-bike-help">
                 <option value="">Select your bike type</option>
-                <option value="road">Road</option>
-                <option value="mountain">Mountain</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="bmx">BMX</option>
-                <option value="children">Children’s</option>
-                <option value="other">Other</option>
+                <option value="road">Road bike</option>
+                <option value="mountain">Mountain bike</option>
+                <option value="hybrid">Hybrid bike</option>
+                <option value="bmx">BMX bike</option>
+                <option value="children">Children's bike</option>
+                <option value="other">Other / not sure</option>
               </select>
             </label>
+            <p id="estimate-bike-help" class="estimator-fineprint">
+              Select a bike type to see which jobs can be priced.
+            </p>
             <fieldset class="estimator-options">
-              <legend class="form-title"><h3>Quote estimator</h3></legend>
+              <legend class="form-title"><h3>Quote builder</h3></legend>
+              <div id="estimator-options"></div>
             </fieldset>
 
-            <div class="estimator-total" hidden>
+            <div class="estimator-total">
               <span class="small-label">PRICED SUBTOTAL</span>
-              <strong id="estimate-total"></strong>
+              <strong id="estimate-total">—</strong>
             </div>
             <p id="estimate-summary" class="estimator-summary" role="status" aria-live="polite">
-              Select your bike type and tick at least one repair.
+              Choose your bike type and repairs to see an honest breakdown.
             </p>
+
+            <ul id="estimate-breakdown" class="estimate-breakdown"></ul>
 
             <button id="estimate-apply" class="btn btn-dark" type="button" disabled>
               Add to my repair request
@@ -424,7 +429,7 @@
             </p>
           </div>
 
-          <div class="repairs-guide-grid"></div>
+          <div class="repairs-guide-grid" id="repairs-guide-grid"></div>
         </div>
       </section>
 
@@ -616,15 +621,13 @@
                   name="service"
                   required
                   aria-required="true"
-                  aria-describedby="service-error"
+                  aria-describedby="service-error inspection-context"
                 >
                   <option value="" disabled selected>Select a service</option>
-                  <option value="Not sure &mdash; need an inspection">
-                    Not sure &mdash; need an inspection
-                  </option>
                 </select>
                 <span class="field-error" id="service-error" role="alert"></span>
               </label>
+              <p id="inspection-context" class="inspection-context" hidden role="status"></p>
 
               <label for="repair-notes">
                 Anything else we should know? <span class="optional">(optional)</span>
@@ -789,7 +792,8 @@
               </summary>
               <p>
                 For major repairs that require overnight storage, the workshop currently lists a
-                <span id="storage-fee"></span>;
+                <span id="storage-fee"></span> per day storage fee. Please confirm the details when
+                dropping off your bike.
               </p>
             </details>
           </div>
@@ -933,6 +937,6 @@
       </a>
     </div>
 
-    <script type="module" src="js/script.ts"></script>
+    <script type="module" src="src/script.ts"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
-import { catalogue } from './catalogue.js';
-import { formatPrice } from './render-catalogue.js';
-import type { BikeType } from './catalogue-types.js';
+import { workshop } from './data/workshop.ts';
+import { formatGhs } from './quote.ts';
+import type { BikeType } from './types/workshop.ts';
 
 type PriceEntry = {
   key: string;
@@ -20,7 +20,7 @@ const BIKE_LABELS: Record<BikeType, string> = {
 function getPriceEntries(): PriceEntry[] {
   const entries: PriceEntry[] = [];
 
-  Object.entries(catalogue.services).forEach(([serviceId, service]) => {
+  Object.entries(workshop.services).forEach(([serviceId, service]) => {
     const pricing = service.pricing;
 
     if (pricing.kind === 'fixed') {
@@ -47,7 +47,7 @@ function getPriceEntries(): PriceEntry[] {
   entries.push({
     key: 'storage-fee',
     label: 'Storage fee (per day)',
-    amountPesewas: catalogue.storageFeePerDayPesewas
+    amountPesewas: workshop.storageFeePerDayPesewas
   });
 
   return entries;
@@ -114,7 +114,7 @@ export function initPriceUpdateForm(): void {
 
     const currentPrice = document.createElement('span');
     currentPrice.className = 'price-update-current';
-    currentPrice.textContent = `Current: ${formatPrice(entry.amountPesewas)}`;
+    currentPrice.textContent = `Current: ${formatGhs(entry.amountPesewas)}`;
 
     details.append(label, currentPrice);
 
@@ -267,7 +267,7 @@ export function initPriceUpdateForm(): void {
 
     error.textContent = '';
     input.removeAttribute('aria-invalid');
-    preview.textContent = `${formatPrice(entry.amountPesewas)} → ${formatPrice(newAmount)}`;
+    preview.textContent = `${formatGhs(entry.amountPesewas)} → ${formatGhs(newAmount)}`;
 
     return true;
   }
@@ -327,8 +327,8 @@ export function initPriceUpdateForm(): void {
       return [
         {
           label: entry.label,
-          oldPrice: formatPrice(entry.amountPesewas),
-          newPrice: formatPrice(newAmount)
+          oldPrice: formatGhs(entry.amountPesewas),
+          newPrice: formatGhs(newAmount)
         }
       ];
     });

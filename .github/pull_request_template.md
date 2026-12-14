@@ -28,7 +28,7 @@
 - [ ] Commit subjects use an allowed prefix (`feat:` `fix:` `refactor:` `style:` `chore:` `docs:` `test:`), are 50 characters or less, and have no trailing period
 - [ ] Pre-commit hook ran (I did not use `--no-verify`)
 - [ ] CI checks are green
-- [ ] If I changed services or prices, each card's `data-service` matches a booking-form `<option value>`
+- [ ] If I changed services or prices, the typed catalogue, generated cards, form options, and bike-aware quote agree; example prices are identified as assumptions until Kwame confirms them
 - [ ] Checked with keyboard only, and at mobile width (≤ 650px)
 
 ## For the reviewer
