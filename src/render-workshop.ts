@@ -97,7 +97,13 @@ function renderServices(): void {
     checkbox.name = 'estimate-service';
     checkbox.value = id;
     option.append(checkbox, element('span', undefined, service.name));
-    option.append(element('strong', undefined, price.value));
+    const optionPrice = element(
+      'strong',
+      undefined,
+      price.label === 'FROM' ? `From ${price.value}` : price.value
+    );
+    optionPrice.dataset.defaultPrice = optionPrice.textContent;
+    option.append(optionPrice);
     options.append(option);
   }
   select.append(new Option(inspectionOption, inspectionOption));

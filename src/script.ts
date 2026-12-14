@@ -1,7 +1,7 @@
 import { initRepairForm } from './repair-form.ts';
 import { renderWorkshop } from './render-workshop.ts';
 import { workshop } from './data/workshop.ts';
-import { buildQuoteSummary, formatGhs } from './quote.ts';
+import { buildQuoteSummary, formatGhs, priceForBike } from './quote.ts';
 import { BIKE_TYPES, SERVICE_IDS } from './types/workshop.ts';
 import type { BikeSelection, CategoryId, ServiceId } from './types/workshop.ts';
 import type { QuoteLine } from './quote.ts';
@@ -355,6 +355,25 @@ function initQuoteEstimator() {
           }
         })
       );
+    const bikeType = isBikeSelection(bikeSelect.value) ? bikeSelect.value : null;
+    for (const checkbox of checkboxes) {
+      const optionPrice = checkbox.closest('label')?.querySelector<HTMLElement>('strong');
+      if (!optionPrice || !isServiceId(checkbox.value))
+        throw new Error('A quote option is missing its service or price label');
+      if (!bikeType) {
+        optionPrice.textContent = optionPrice.dataset.defaultPrice ?? '';
+        continue;
+      }
+      const price = priceForBike(workshop.services[checkbox.value], bikeType);
+      optionPrice.textContent =
+        typeof price === 'number'
+          ? formatGhs(price)
+          : price === 'inspection'
+            ? 'After inspection'
+            : price === 'not-offered'
+              ? 'Not offered'
+              : 'Bike check needed';
+    }
     breakdown.replaceChildren();
     const selected = selectedIds();
     if (!isBikeSelection(bikeSelect.value) || !selected.length) {

@@ -24,7 +24,7 @@ export function formatGhs(pesewas: number): string {
 export function priceForBike(
   service: Service,
   bikeType: BikeSelection
-): QuoteLine['kind'] | number {
+): number | 'inspection' | 'bike-check' | 'not-offered' {
   if (service.pricing.kind === 'inspection-required') return 'inspection';
   if (service.pricing.kind === 'fixed') return service.pricing.amountPesewas;
   if (bikeType === 'other') return 'bike-check';
