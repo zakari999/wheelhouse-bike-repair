@@ -14,11 +14,12 @@
     "preview": "vite preview",
     "lint:html": "htmlhint index.html",
     "lint:css": "stylelint \"css/**/*.css\"",
-    "lint:js": "eslint \"js/**/*.js\"",
-    "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
-    "format:check": "prettier --check \"*.html\" \"css/**/*.css\" \"js/**/*.js\"",
-    "format": "prettier --write \"*.html\" \"css/**/*.css\" \"js/**/*.js\"",
-    "prepare": "husky"
+    "lint:js": "eslint \"js/**/*.js\" \"tests/**/*.js\"",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js && npm test",
+    "format:check": "prettier --check \"*.html\" \"css/**/*.css\" \"js/**/*.js\" \"tests/**/*.js\"",
+    "format": "prettier --write \"*.html\" \"css/**/*.css\" \"js/**/*.js\" \"tests/**/*.js\"",
+    "prepare": "husky",
+    "test": "node --test tests/*.test.js"
   },
   "lint-staged": {
     "*.html": [
