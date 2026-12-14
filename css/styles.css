@@ -1598,6 +1598,167 @@ textarea.has-error:focus {
   pointer-events: auto;
 }
 
+.price-reason {
+  display: block;
+  max-width: 24ch;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.estimator-total[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Workshop Login & Price Update
+   ========================================================================== */
+
+.workshop-login,
+#price-update-form {
+  background: var(--paper);
+  border: 1px solid #dce4d6;
+  padding: 41px 40px;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  max-width: 850px;
+  margin: 30px auto;
+}
+
+.workshop-login {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.workshop-login h2 {
+  color: var(--ink);
+  font-size: 25px;
+  margin: 0 0 8px;
+}
+
+.workshop-login label,
+.price-update-details label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.workshop-login input,
+#price-update-form input {
+  width: 100%;
+  border: 1px solid #c0cec0;
+  border-radius: 4px;
+  background: #fbfcfa;
+  color: var(--ink);
+  font-size: 14px;
+  padding: 14px 13px;
+  outline: 0;
+}
+
+.workshop-login input:focus,
+#price-update-form input:focus {
+  border-color: #2b5528;
+  box-shadow: 0 0 0 3px #dcead0;
+}
+
+#price-update-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.price-update-section .section-head {
+  align-items: flex-end;
+}
+
+.price-update-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.price-update-row {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fbfcfa;
+}
+
+.price-update-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.price-update-current {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.price-update-error {
+  color: #b3261e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.price-update-preview {
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.price-update-status {
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.price-update-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.price-update-section button,
+.price-update-section a,
+.workshop-login button {
+  align-self: flex-start;
+}
+
+.price-update-section .btn,
+.workshop-login .btn {
+  border: none;
+  cursor: pointer;
+}
+
+.workshop-login [role='alert'] {
+  color: #b3261e;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .workshop-login,
+  #price-update-form {
+    padding: 25px 20px;
+  }
+
+  .price-update-list {
+    grid-template-columns: 1fr;
+  }
+
+  .price-update-section .section-head {
+    display: block;
+  }
+}
+
 /* ==========================================================================
    Responsive Breakpoints & Accessibility Overrides
    ========================================================================== */
@@ -2134,4 +2295,27 @@ textarea.has-error:focus {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Invalid input state */
+#price-update-form input[aria-invalid='true'] {
+  border: 1px solid #b3261e;
+  background: #fffafa;
+  box-shadow: none;
+}
+
+/* Invalid input while focused */
+#price-update-form input[aria-invalid='true']:focus {
+  border: 2px solid #b3261e;
+  outline: 2px solid rgba(179, 38, 30, 0.2);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12);
+}
+
+.price-update-section {
+  margin-top: 24px;
+}
+.workshop-login-button {
+  margin-bottom: 24px;
+  display: block;
 }

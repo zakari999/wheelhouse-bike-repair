@@ -339,7 +339,7 @@
             <div class="services-intro">
               <p>
                 From quick fixes to complete rebuilds, we&rsquo;ll help you get the most out of your
-                ride. Final prices are confirmed after inspection.
+                ride. Some jobs have a set price; others depend on your bike or need a look first.
               </p>
               <button class="text-button" type="button" id="reset-services" hidden>
                 View all services
@@ -352,249 +352,10 @@
 
           <p class="filter-note" id="filter-note" hidden role="status" aria-live="polite"></p>
 
-          <div class="services-grid" id="services-grid">
-            <!-- 01 Basic Tune-up -->
-            <article class="service-card" data-category="tuneup">
-              <div class="service-top">
-                <span class="service-num">01 / MAINTENANCE</span>
-                <span class="service-glyph" aria-hidden="true">&#10035;</span>
-              </div>
-              <h3>Basic tune-up</h3>
-              <p>
-                Brake and gear adjustments, safety check, chain lubrication, and a little extra care
-                for your everyday ride.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 80</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Basic tune-up"
-                  aria-label="Enquire about a basic tune-up"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
+          <div class="services-grid" id="services-grid"></div>
 
-            <!-- 02 Tyre & Tube Replacement -->
-            <article class="service-card" data-category="tyre">
-              <div class="service-top">
-                <span class="service-num">02 / WHEELS</span>
-                <span class="service-glyph" aria-hidden="true"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-wheel" /></svg
-                ></span>
-              </div>
-              <h3>Tyre &amp; tube replacement</h3>
-              <p>
-                New tubes and tyres, plus a careful check for glass, thorns, and anything else that
-                might cause the next puncture.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 75</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Tyre & tube replacement"
-                  aria-label="Enquire about tyre and tube replacement"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-
-            <!-- 03 Brake Overhaul -->
-            <article class="service-card" data-category="brakes">
-              <div class="service-top">
-                <span class="service-num">03 / SAFETY</span>
-                <span class="service-glyph" aria-hidden="true">&#8853;</span>
-              </div>
-              <h3>Brake overhaul</h3>
-              <p>
-                Brake pad and cable work, lever adjustment, alignment, and hydraulic system
-                servicing where needed.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 140</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Brake overhaul"
-                  aria-label="Enquire about a brake overhaul"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-
-            <!-- 04 Gear System Overhaul -->
-            <article class="service-card" data-category="gears">
-              <div class="service-top">
-                <span class="service-num">04 / DRIVETRAIN</span>
-                <span class="service-glyph" aria-hidden="true">&#9881;</span>
-              </div>
-              <h3>Gear system overhaul</h3>
-              <p>
-                Derailleur setup, cable replacement, indexing, and chain checks to get your shifting
-                feeling smooth again.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 170</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Gear system overhaul"
-                  aria-label="Enquire about a gear system overhaul"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-
-            <!-- 05 Full Bike Rebuild -->
-            <article class="service-card" data-category="rebuild">
-              <div class="service-top">
-                <span class="service-num">05 / RESTORATION</span>
-                <span class="service-glyph" aria-hidden="true">&#8635;</span>
-              </div>
-              <h3>Full bike rebuild</h3>
-              <p>
-                Deep cleaning and a thorough rebuild for bicycles that need more than a quick fix to
-                feel their best.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 400</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Full bike rebuild"
-                  aria-label="Enquire about a full bike rebuild"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-
-            <!-- 06 Puncture Repair (new) -->
-            <article class="service-card" data-category="tyre">
-              <div class="service-top">
-                <span class="service-num">06 / WHEELS <span class="service-badge">New</span></span>
-                <span class="service-glyph" aria-hidden="true">&#10010;</span>
-              </div>
-              <h3>Puncture repair</h3>
-              <p>
-                A quick patch for a punctured tube while you wait, plus a check of the tyre for
-                whatever caused it.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 30</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Puncture repair"
-                  aria-label="Enquire about puncture repair"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-
-            <!-- 07 Chain Replacement (new) -->
-            <article class="service-card" data-category="gears">
-              <div class="service-top">
-                <span class="service-num"
-                  >07 / DRIVETRAIN <span class="service-badge">New</span></span
-                >
-                <span class="service-glyph" aria-hidden="true">&#8734;</span>
-              </div>
-              <h3>Chain replacement</h3>
-              <p>
-                A new chain sized and fitted to your bike, with a wear check on the gears so it runs
-                smoothly from day one.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">STARTING AT</span>
-                  <strong>GH&#8373; 90</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Chain replacement"
-                  aria-label="Enquire about chain replacement"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-
-            <!-- 08 Custom Builds & Upgrades -->
-            <article class="service-card accent-card" data-category="custom">
-              <div class="service-top">
-                <span class="service-num">08 / MAKE IT YOURS</span>
-                <span class="service-glyph" aria-hidden="true">&nearr;</span>
-              </div>
-              <h3>Custom builds<br />&amp; upgrades</h3>
-              <p>
-                Want a different setup? Talk through compatible components, parts sourcing, and your
-                budget with Kwame.
-              </p>
-              <div class="service-bottom">
-                <div>
-                  <span class="small-label">TELL US YOUR IDEA</span>
-                  <strong>Let&rsquo;s talk.</strong>
-                </div>
-                <a
-                  href="#booking"
-                  class="service-link"
-                  data-service="Custom builds & upgrades"
-                  aria-label="Enquire about custom builds and upgrades"
-                >
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow-up" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-          </div>
-
-          <p class="pricing-footnote">
-            * Published starting prices are indicative. The workshop will confirm your quote before
-            work begins. Parts and additional work may affect the final cost. Prices updated
-            November 2026 to reflect current parts costs.
-          </p>
+          <p class="pricing-footnote" id="pricing-footnote"></p>
+          .
         </div>
       </section>
 
@@ -605,94 +366,34 @@
             <span class="section-kicker">PLAN YOUR REPAIR</span>
             <h2 id="estimate-title">Need more than<br /><em>one repair?</em></h2>
             <p>
-              Tick everything your bike needs to see a combined starting price. Kwame confirms the
-              final quote after inspecting your bike.
+              Tick everything your bike needs to see what has a price and what Kwame needs to see
+              first.
             </p>
           </div>
 
           <div class="form-card">
+            <label for="estimate-bike">
+              Your bike type
+              <select id="estimate-bike">
+                <option value="">Select your bike type</option>
+                <option value="road">Road</option>
+                <option value="mountain">Mountain</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="bmx">BMX</option>
+                <option value="children">Children’s</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
             <fieldset class="estimator-options">
               <legend class="form-title"><h3>Quote estimator</h3></legend>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Basic tune-up"
-                  data-price="80"
-                />
-                <span>Basic tune-up</span>
-                <strong>GH&#8373; 80</strong>
-              </label>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Tyre &amp; tube replacement"
-                  data-price="75"
-                />
-                <span>Tyre &amp; tube replacement</span>
-                <strong>GH&#8373; 75</strong>
-              </label>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Brake overhaul"
-                  data-price="140"
-                />
-                <span>Brake overhaul</span>
-                <strong>GH&#8373; 140</strong>
-              </label>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Gear system overhaul"
-                  data-price="170"
-                />
-                <span>Gear system overhaul</span>
-                <strong>GH&#8373; 170</strong>
-              </label>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Full bike rebuild"
-                  data-price="400"
-                />
-                <span>Full bike rebuild</span>
-                <strong>GH&#8373; 400</strong>
-              </label>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Puncture repair"
-                  data-price="30"
-                />
-                <span>Puncture repair</span>
-                <strong>GH&#8373; 30</strong>
-              </label>
-              <label class="estimator-option">
-                <input
-                  type="checkbox"
-                  name="estimate-service"
-                  value="Chain replacement"
-                  data-price="90"
-                />
-                <span>Chain replacement</span>
-                <strong>GH&#8373; 90</strong>
-              </label>
             </fieldset>
 
-            <p class="estimator-fineprint">Custom builds and upgrades are priced on request.</p>
-
-            <div class="estimator-total">
-              <span class="small-label">STARTING FROM</span>
-              <strong id="estimate-total">GH&#8373; 0</strong>
+            <div class="estimator-total" hidden>
+              <span class="small-label">PRICED SUBTOTAL</span>
+              <strong id="estimate-total"></strong>
             </div>
             <p id="estimate-summary" class="estimator-summary" role="status" aria-live="polite">
-              Tick at least one repair to see a starting price.
+              Select your bike type and tick at least one repair.
             </p>
 
             <button id="estimate-apply" class="btn btn-dark" type="button" disabled>
@@ -723,135 +424,7 @@
             </p>
           </div>
 
-          <div class="repairs-guide-grid">
-            <article class="repair-guide-card">
-              <div class="repair-guide-media">
-                <img
-                  class="repair-guide-img"
-                  src="assets/repair-punctures.jpg"
-                  alt="Kwame inspecting bicycle tyre tread wear and checking for puncture damage"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="repair-guide-body">
-                <div class="repair-guide-meta">
-                  <span>01 / PUNCTURES</span>
-                  <span class="repair-turnaround">20&ndash;30 mins</span>
-                </div>
-                <h3>Puncture &amp; tyre wear</h3>
-                <p>
-                  Soft tyres or mid-ride flats. Kwame checks inside the casing for thorns or glass,
-                  inspects the rim strip, and fits a fresh tube.
-                </p>
-                <p class="repair-tip">
-                  <strong>Tip:</strong> Keep tyres inflated near sidewall pressure to stop pinch
-                  flats.
-                </p>
-                <a class="text-link" href="#booking" data-service="Tyre &amp; tube replacement"
-                  >Book tyre repair
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow" /></svg
-                ></a>
-              </div>
-            </article>
-
-            <article class="repair-guide-card">
-              <div class="repair-guide-media">
-                <img
-                  class="repair-guide-img"
-                  src="assets/repair-brakes.jpg"
-                  alt="Kwame adjusting a bicycle disc brake caliper with a hex key"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="repair-guide-body">
-                <div class="repair-guide-meta">
-                  <span>02 / BRAKES</span>
-                  <span class="repair-turnaround">1&ndash;2 hrs</span>
-                </div>
-                <h3>Noisy or weak brakes</h3>
-                <p>
-                  Squealing pads, spongy levers, or rubbing blocks. Covers rim cleaning, fresh pads
-                  and inner cables, caliper centering, and bleed checks.
-                </p>
-                <p class="repair-tip">
-                  <strong>Tip:</strong> Swap worn pads early before metal backing plates score the
-                  rim.
-                </p>
-                <a class="text-link" href="#booking" data-service="Brake overhaul"
-                  >Book brake check
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow" /></svg
-                ></a>
-              </div>
-            </article>
-
-            <article class="repair-guide-card">
-              <div class="repair-guide-media">
-                <img
-                  class="repair-guide-img"
-                  src="assets/repair-gears.jpg"
-                  alt="Kwame tuning a rear bicycle derailleur and cassette gears"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="repair-guide-body">
-                <div class="repair-guide-meta">
-                  <span>03 / GEARS</span>
-                  <span class="repair-turnaround">Same day</span>
-                </div>
-                <h3>Skipping chains &amp; gears</h3>
-                <p>
-                  Chains jumping under load or stiff shifters. We straighten derailleur hangers,
-                  flush cable grit, index stops, and road-test shifting.
-                </p>
-                <p class="repair-tip">
-                  <strong>Tip:</strong> Wiping road dust off the chain weekly doubles drivetrain
-                  life.
-                </p>
-                <a class="text-link" href="#booking" data-service="Gear system overhaul"
-                  >Book gear repair
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow" /></svg
-                ></a>
-              </div>
-            </article>
-
-            <article class="repair-guide-card">
-              <div class="repair-guide-media">
-                <img
-                  class="repair-guide-img"
-                  src="assets/repair-wheels.jpg"
-                  alt="Kwame truing a bicycle wheel rim on the workshop truing stand"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="repair-guide-body">
-                <div class="repair-guide-meta">
-                  <span>04 / WHEELS</span>
-                  <span class="repair-turnaround">Half day</span>
-                </div>
-                <h3>Wobbly wheels &amp; creaks</h3>
-                <p>
-                  Buckled rims rubbing pads or clicking cranks. We balance spoke tension on the
-                  truing stand and repack hub or bottom bracket bearings.
-                </p>
-                <p class="repair-tip">
-                  <strong>Tip:</strong> Fix loose spokes promptly before pothole hits bend the alloy
-                  rim.
-                </p>
-                <a class="text-link" href="#booking" data-service="Not sure — need an inspection"
-                  >Book wheel truing
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#i-arrow" /></svg
-                ></a>
-              </div>
-            </article>
-          </div>
+          <div class="repairs-guide-grid"></div>
         </div>
       </section>
 
@@ -1046,14 +619,6 @@
                   aria-describedby="service-error"
                 >
                   <option value="" disabled selected>Select a service</option>
-                  <option value="Basic tune-up">Basic tune-up</option>
-                  <option value="Tyre &amp; tube replacement">Tyre &amp; tube replacement</option>
-                  <option value="Brake overhaul">Brake overhaul</option>
-                  <option value="Gear system overhaul">Gear system overhaul</option>
-                  <option value="Full bike rebuild">Full bike rebuild</option>
-                  <option value="Puncture repair">Puncture repair</option>
-                  <option value="Chain replacement">Chain replacement</option>
-                  <option value="Custom builds &amp; upgrades">Custom builds &amp; upgrades</option>
                   <option value="Not sure &mdash; need an inspection">
                     Not sure &mdash; need an inspection
                   </option>
@@ -1224,8 +789,7 @@
               </summary>
               <p>
                 For major repairs that require overnight storage, the workshop currently lists a
-                GH&#8373; 10 per day storage fee. Please confirm the details when dropping off your
-                bike.
+                <span id="storage-fee"></span>;
               </p>
             </details>
           </div>
@@ -1369,6 +933,6 @@
       </a>
     </div>
 
-    <script type="module" src="js/script.js"></script>
+    <script type="module" src="js/script.ts"></script>
   </body>
 </html>

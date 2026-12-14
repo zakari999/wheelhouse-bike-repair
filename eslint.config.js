@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default [
@@ -7,8 +8,12 @@ export default [
     ignores: ['dist/**', 'node_modules/**']
   },
   js.configs.recommended,
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ['**/*.ts']
+  })),
   {
-    files: ['js/**/*.js'],
+    files: ['js/**/*.{js,ts}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -21,6 +26,12 @@ export default [
       eqeqeq: ['error', 'always'],
       'no-var': 'error',
       'prefer-const': 'error'
+    }
+  },
+  {
+    files: ['**/*.ts'],
+    rules: {
+      'no-unused-vars': 'off'
     }
   },
   {
