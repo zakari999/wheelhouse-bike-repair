@@ -37,7 +37,7 @@ The layout follows a mobile-first hierarchy designed for customers searching for
 1. **Header & Hero:** Introduces the workshop immediately with Kwame's authentic photo, personal service guarantee, and direct calls to action (*Request a repair* and *Explore services*).
 2. **Trust Strip:** Reinforces reliability upfront with 4 key customer commitments (*Upfront quotes*, *Same-day basic repairs*, *All everyday bike types*, *Adum, Kumasi location*).
 3. **Problem Selector ("What's going on with your bike?"):** Positioned immediately before the services catalogue so hurried visitors can tap a symptom and filter the catalogue in one touch.
-4. **Services & Pricing Catalogue:** Displays all 8 repair offerings in structured cards with transparent starting prices and turnaround times.
+4. **Services & Pricing Catalogue:** Displays all 8 repair offerings from a typed catalogue, distinguishing listed prices, bike-dependent prices, and inspection work.
 5. **How It Works:** Outlines the 3-step repair process (*Tell us the problem*, *Get a clear quote*, *Get rolling again*), reinforcing transparency.
 6. **About Wheelhouse:** Introduces Kwame's background, workshop ethos, and visual certification stamp (*Est. 2019, Adum, Kumasi*).
 7. **Repair Request Form & Direct Contact:** Provides an accessible enquiry form generating pre-filled WhatsApp messages, alongside direct phone calling and workshop hours.
@@ -62,7 +62,7 @@ The initial layout structure was wireframed prior to implementation using draw.i
 
 ## 4. Website Rebuild & Implemented Design System
 
-The redesign was built using semantic HTML5, modern CSS3, and lightweight vanilla JavaScript. The stylesheet is organised into clear modular layers: foundational design tokens (`:root`), base resets, responsive layout containers, component patterns, accessible interactive states, and structured media queries.
+The redesign uses semantic HTML5, modern CSS3, and TypeScript for its current catalogue and browser interactions. The stylesheet is organised into clear modular layers: foundational design tokens (`:root`), base resets, responsive layout containers, component patterns, accessible interactive states, and structured media queries.
 
 ### Implemented Design Tokens (`css/styles.css`)
 
@@ -321,7 +321,7 @@ On empty submission, `novalidate` prevents disappearing browser bubbles; JavaScr
   </svg>
 </a>
 ```
-Uses `visibility: hidden; pointer-events: none;` near page top to prevent phantom tab stops. On scroll past 350px, it enters the tab order (`visibility: visible; opacity: 1;`), features a high-contrast focus ring, and programmatically resets keyboard focus to `#top` via `initBackToTop()` in [`js/script.js`](js/script.js):
+Uses `visibility: hidden; pointer-events: none;` near page top to prevent phantom tab stops. On scroll past 350px, it enters the tab order (`visibility: visible; opacity: 1;`), features a high-contrast focus ring, and programmatically resets keyboard focus to `#top` via `initBackToTop()` in [`src/script.ts`](src/script.ts):
 
 ```javascript
 const topTarget = document.querySelector('#top') || document.body;
@@ -378,7 +378,7 @@ if (topTarget) {
 
 - **HTML5:** Semantic landmarks, native disclosure widgets, accessible forms
 - **CSS3:** Custom properties (`:root`), Flexbox, CSS Grid, media queries, clamp typography
-- **JavaScript:** Vanilla ECMAScript (navigation drawer, filter auto-scroll, form validation, floating back-to-top)
+- **TypeScript:** Typed catalogue, quote calculation, navigation, filter, and form validation
 - **Git & GitHub:** Version control uses Conventional Commit types (`feat:`, `fix:`, `docs:`, `refactor:`), with optional scopes such as `fix(form):`. Existing history includes scoped and unscoped subjects; standard PR merge history and deployment workflow commits retained on `main`.
 
 ---
@@ -398,7 +398,7 @@ if (topTarget) {
    npm install
    npm run dev
    ```
-   Open the URL it prints. Don't open `index.html` straight from disk: `js/script.js` loads as an ES module, and browsers block modules on `file://` pages, so the menu, service filter and form won't work.
+   Open the URL it prints. Don't open `index.html` straight from disk: `src/script.ts` loads as an ES module, and browsers block modules on `file://` pages, so the menu, service filter and form won't work.
 
 To build the production bundle that GitHub Pages serves, run `npm run build` (output in `dist/`) and `npm run preview` to check it. See [SETUP.md](SETUP.md) for linting and CI, and [CONTRIBUTING.md](CONTRIBUTING.md) for the build, pre-commit hook and pull request workflow.
 
@@ -406,7 +406,7 @@ To build the production bundle that GitHub Pages serves, run `npm run build` (ou
 
 ## 10. Known Limitations
 
-- **Indicative Starting Prices:** Published rates are indicative starting prices; final costs are confirmed by Kwame after bicycle inspection.
+- **Lab Example Prices:** The current catalogue contains documented assumptions. Cards distinguish listed prices, bike-dependent prices, and inspection work; Kwame must confirm actual rates before real use.
 - **Service Discovery vs. Diagnostics:** The problem selector assists in finding everyday services, but mechanical repairs require physical inspection.
 - **Demonstration Contact Data:** The business phone numbers (`0244 000 001` and `0322 000 000`) are sample demonstration data provided in the EE01 project brief for testing WhatsApp click-to-chat and `tel:` call link functionality; Kwame's live verified SIM numbers will replace them prior to commercial production launch.
 
@@ -415,3 +415,45 @@ To build the production bundle that GitHub Pages serves, run `npm run build` (ou
 **Project:** Wheelhouse Bike Repair  
 **Module:** EE01 — Web & UI Essentials  
 **Programme:** AmaliTech National Service Training
+
+
+## Data decisions
+
+Services, prices and repair guides live in one file, `src/data/workshop.ts`. The service cards, booking dropdown, estimator, repair guides, storage fee, price-update request form and “prices updated” date are all built from it.
+
+### What a service is
+
+A service has a name, description, category, icon, pricing, and a list of other jobs it includes. It has exactly one kind of pricing:
+
+| Kind | Meaning | What it prevents |
+|---|---|---|
+| `fixed` | One price for every named bike type | An unclear price for a simple job |
+| `bike-dependent` | A price or `not-offered` for each bike type, plus a reason | Forgetting a bike type, or an unexplained difference |
+| `inspection-required` | A reason and no price | Promising a price Kwame cannot know yet |
+
+Amounts are stored in pesewas (GH₵ 80 is `8000`), so sums stay in whole numbers.
+
+### What may be missing, and what may not
+
+- `isNew` and `highlight` may be left out. Leaving them out means “no”.
+- `includes` is required, even when empty, so nobody forgets to think about double charging.
+- Every service must exist and have pricing, so a card cannot disappear or show a blank price.
+- Every repair guide field is required, including the photo and its description. The trade-off is that a new guide cannot be published without a photo.
+
+TypeScript enforces the shape. `npm run validate:data` catches what types cannot: zero or fractional amounts, blank text, repeated names, jobs that include each other or involve inspection jobs, missing photos and a badly written date.
+
+### Estimator rules
+
+A customer chooses a bike type first. Only jobs with a price are added up; the others are listed without one. A job covers another only when the covering job has a price for that bike. For “Other” bikes, fixed-price work remains priced while bike-dependent work needs a check. If nothing has a price, no subtotal is shown.
+
+### Assumptions
+
+The brief does not give these, so we decided them:
+
+- Which services are fixed, depend on the bike type, or need inspection.
+- Which jobs include other jobs. Brake overhaul is no longer included in the full rebuild, because it needs inspection.
+- Sample values: the mountain bike prices, BMX gear overhaul not being offered, and the reasons shown to customers.
+
+### Changing a price
+
+The workshop price-update form prepares a WhatsApp draft from the catalogue. Kwame selects the developer in WhatsApp and sends it; the form does not send or publish changes. A developer edits `src/data/workshop.ts`, updates `pricesUpdated` and runs `npm run build`, then commits and merges through a pull request. The live site updates when the change reaches `main`.

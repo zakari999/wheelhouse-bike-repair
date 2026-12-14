@@ -36,6 +36,9 @@ jobs:
       - name: Check Prettier formatting
         run: npm run format:check
 
+      - name: Check TypeScript types
+        run: npm run typecheck
+
       - name: Build production bundle
         run: npm run build
 
