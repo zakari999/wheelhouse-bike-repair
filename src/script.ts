@@ -235,6 +235,15 @@ function initServicePreselection() {
       if (targetService) {
         serviceSelect.value = targetService;
         serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        if (link.dataset.inspectionTitle && link.dataset.inspectionReason)
+          document.dispatchEvent(
+            new CustomEvent('guide:inspection-selected', {
+              detail: {
+                title: link.dataset.inspectionTitle,
+                reason: link.dataset.inspectionReason
+              }
+            })
+          );
         serviceSelect.classList.remove('has-error');
         serviceSelect.removeAttribute('aria-invalid');
         const serviceError = document.querySelector('#service-error');

@@ -135,6 +135,10 @@ function renderGuides(): void {
       guide.target.kind === 'service'
         ? workshop.services[guide.target.serviceId].name
         : inspectionOption;
+    if (guide.target.kind === 'inspection-enquiry') {
+      link.dataset.inspectionTitle = guide.title;
+      link.dataset.inspectionReason = guide.target.reason;
+    }
     link.append(arrowIcon());
     body.append(
       meta,

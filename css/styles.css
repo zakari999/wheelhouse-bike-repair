@@ -1314,6 +1314,15 @@ textarea:focus-visible {
 .field-error:not(:empty) {
   display: block;
 }
+.inspection-context {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid #315b39;
+  background: #f0f5e9;
+  color: #284638;
+  font-size: 14px;
+  line-height: 1.6;
+}
 input.has-error,
 select.has-error,
 textarea.has-error {

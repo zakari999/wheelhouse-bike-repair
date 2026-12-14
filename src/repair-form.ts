@@ -10,7 +10,11 @@ type FieldKey = (typeof FIELD_KEYS)[number];
 type ValidatedKey = Exclude<FieldKey, 'notes'>;
 type StorageKind = 'sessionStorage' | 'localStorage';
 type QuoteSelection = { bikeType: BikeSelection; selectedIds: ServiceId[] };
-type RequestData = Record<FieldKey, string> & { quote?: QuoteSelection | null };
+type InspectionContext = { title: string; reason: string };
+type RequestData = Record<FieldKey, string> & {
+  quote?: QuoteSelection | null;
+  inspection?: InspectionContext | null;
+};
 type QuoteDraft = { bikeType: BikeSelection | ''; selectedIds: ServiceId[] };
 type DraftData = RequestData & { quoteDraft?: QuoteDraft | null };
 type Fields = {
@@ -27,6 +31,7 @@ type FormUi = {
   fields: Fields;
   errors: Record<ValidatedKey, HTMLElement>;
   formStatus: HTMLElement;
+  inspectionContext: HTMLElement;
   draftStatus: HTMLElement;
   clearDraft: HTMLButtonElement;
   summary: HTMLElement;
@@ -69,6 +74,16 @@ function isQuoteDraft(value: unknown): value is QuoteDraft {
   );
 }
 
+function isInspectionContext(value: unknown): value is InspectionContext {
+  return (
+    isRecord(value) &&
+    typeof value.title === 'string' &&
+    value.title.trim().length > 0 &&
+    typeof value.reason === 'string' &&
+    value.reason.trim().length > 0
+  );
+}
+
 function readStored(storage: StorageKind, key: string): unknown {
   try {
     const text = window[storage].getItem(key);
@@ -100,7 +115,10 @@ function isRequest(value: unknown): value is RequestData {
   return (
     isRecord(value) &&
     FIELD_KEYS.every((key) => typeof value[key] === 'string') &&
-    (value.quote === undefined || value.quote === null || isQuoteSelection(value.quote))
+    (value.quote === undefined || value.quote === null || isQuoteSelection(value.quote)) &&
+    (value.inspection === undefined ||
+      value.inspection === null ||
+      isInspectionContext(value.inspection))
   );
 }
 
@@ -115,7 +133,8 @@ function saveRequest(data: RequestData): boolean {
   const duplicate =
     latest !== undefined &&
     FIELD_KEYS.every((key) => latest[key] === data[key]) &&
-    JSON.stringify(latest.quote ?? null) === JSON.stringify(data.quote ?? null);
+    JSON.stringify(latest.quote ?? null) === JSON.stringify(data.quote ?? null) &&
+    JSON.stringify(latest.inspection ?? null) === JSON.stringify(data.inspection ?? null);
   return duplicate || writeStored('localStorage', REQUESTS_KEY, [...requests.slice(-19), data]);
 }
 
@@ -125,6 +144,9 @@ function makeMessage(data: RequestData): string {
     `Name: ${data.name}`,
     `Phone: ${data.phone}`,
     `Service: ${data.service}`,
+    isInspectionContext(data.inspection)
+      ? `Inspection enquiry: ${data.inspection.title}\nWhy inspection is needed: ${data.inspection.reason}`
+      : '',
     isQuoteSelection(data.quote)
       ? quoteBreakdown(buildQuoteSummary(data.quote.selectedIds, data.quote.bikeType))
       : '',
@@ -250,6 +272,7 @@ function getFormElements(): FormUi | null {
       time: requiredElement(form, '#time-error')
     },
     formStatus: requiredElement(form, '#form-status'),
+    inspectionContext: requiredElement(form, '#inspection-context'),
     draftStatus: requiredElement(form, '#draft-status'),
     clearDraft: requiredElement(form, '#clear-draft'),
     summary: requiredElement(document, '#enquiry-summary'),
@@ -284,6 +307,7 @@ export function initRepairForm(contact: Contact): void {
     fields,
     errors,
     formStatus,
+    inspectionContext,
     draftStatus,
     clearDraft,
     summary,
@@ -295,7 +319,13 @@ export function initRepairForm(contact: Contact): void {
   let currentMessage = '';
   let appliedQuote: QuoteSelection | null = null;
   let quoteDraft: QuoteDraft | null = null;
+  let inspection: InspectionContext | null = null;
   const drafts = createDraftSaver(dataFromForm, draftStatus);
+
+  function showInspectionContext(): void {
+    inspectionContext.hidden = !inspection;
+    inspectionContext.textContent = inspection ? `${inspection.title}: ${inspection.reason}` : '';
+  }
 
   function dataFromForm(): DraftData {
     return {
@@ -306,7 +336,8 @@ export function initRepairForm(contact: Contact): void {
       date: fields.date.value.trim(),
       time: fields.time.value.trim(),
       quote: appliedQuote,
-      quoteDraft
+      quoteDraft,
+      inspection
     };
   }
   function setError(key: ValidatedKey, message: string): void {
@@ -330,19 +361,31 @@ export function initRepairForm(contact: Contact): void {
       if (typeof draft[key] === 'string') fields[key].value = draft[key];
     if (isQuoteSelection(draft.quote)) appliedQuote = draft.quote;
     if (isQuoteDraft(draft.quoteDraft)) quoteDraft = draft.quoteDraft;
+    if (isInspectionContext(draft.inspection)) inspection = draft.inspection;
     draftStatus.textContent = 'Your unfinished draft was restored from this tab.';
   }
+  showInspectionContext();
   renderRequests(requestList, clearRequests);
 
   function handleFieldEdit(event: Event): void {
     const key = FIELD_KEYS.find((candidate) => fields[candidate] === event.target);
     if (!key) return;
-    if (key === 'service') appliedQuote = null;
+    if (key === 'service') {
+      appliedQuote = null;
+      inspection = null;
+      showInspectionContext();
+    }
     if (key !== 'notes') setError(key, '');
     invalidatePrepared();
   }
   form.addEventListener('input', handleFieldEdit);
   form.addEventListener('change', handleFieldEdit);
+  document.addEventListener('guide:inspection-selected', (event) => {
+    const detail = (event as CustomEvent<unknown>).detail;
+    inspection = isInspectionContext(detail) ? detail : null;
+    showInspectionContext();
+    invalidatePrepared();
+  });
   document.addEventListener('quote:changed', (event) => {
     const detail = (event as CustomEvent<unknown>).detail;
     quoteDraft = isQuoteDraft(detail) ? detail : null;
@@ -379,7 +422,8 @@ export function initRepairForm(contact: Contact): void {
         notes: data.notes,
         date: data.date,
         time: data.time,
-        quote: data.quote
+        quote: data.quote,
+        inspection: data.inspection
       })
     )
       summaryStatus.textContent = 'This enquiry could not be saved on this device.';
@@ -411,6 +455,8 @@ export function initRepairForm(contact: Contact): void {
     currentMessage = '';
     appliedQuote = null;
     quoteDraft = null;
+    inspection = null;
+    showInspectionContext();
     document.dispatchEvent(new Event('quote:clear'));
     fields.name.focus();
   });

@@ -621,12 +621,13 @@
                   name="service"
                   required
                   aria-required="true"
-                  aria-describedby="service-error"
+                  aria-describedby="service-error inspection-context"
                 >
                   <option value="" disabled selected>Select a service</option>
                 </select>
                 <span class="field-error" id="service-error" role="alert"></span>
               </label>
+              <p id="inspection-context" class="inspection-context" hidden role="status"></p>
 
               <label for="repair-notes">
                 Anything else we should know? <span class="optional">(optional)</span>
