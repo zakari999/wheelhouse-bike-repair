@@ -14,11 +14,27 @@ Muktar wrote `src/price-update.test.ts` against Jeremiah's `src/price-update.ts`
 
 The two unchanged-price tests were run and observed failing on commit `76569d4` (three passing, two failing), then passing after commit `f56821a`. These assertions inspect output that would change if the guarded behavior were removed; they do not merely check that a function was called.
 
+## Kill-list
+
+I temporarily made each change below to `src/price-update.ts`, ran only the named Jest test, then restored the original source. Each run failed with one failed test; a subsequent `git diff -- src/` was empty and the full suite passed. These mutations are checks of the tests, not product changes.
+
+The current suite also passed twice with Jest randomization, using seeds `20261219` and `20261220`. The existing Node suite ran on both commands. These runs must be repeated after the agreed `ts-jest` tooling replaces the provisional transformer.
+
+| Test | Temporary break | Why the failure matters |
+| --- | --- | --- |
+| Fixed and bike-specific field generation | Rename the generated storage fee key. | The storage fee input disappears from its expected place. |
+| Invalid decimal amount | Permit three decimal places in the price regex. | The form accepts an amount it cannot quote precisely in pesewas. |
+| Sole unchanged amount | Stop excluding an amount equal to the catalogue value. | The form calls a no-op a price change. |
+| Mixed changed and unchanged amounts | Make the same comparison break with a real change also present. | The draft includes a misleading extra line and count. |
+| Prepared WhatsApp draft | Add a hardcoded recipient to the WhatsApp URL. | Kwame loses the explicit step of choosing the developer. |
+
 ## What they do not protect
 
 - jsdom does not prove the form looks usable at mobile widths or that a real WhatsApp client opens and sends. The link test checks its URL and message, not delivery.
 - The tests do not verify who can read the public client-side login, and the form does not authenticate on a server. It prepares a request; it cannot publish a price. A developer still edits and deploys the catalogue.
 - The current customer complaint concerns the quote estimator's wording and an unknown visit. Jeremiah's tests should cover that customer path. These form tests cannot reconstruct an old deployment, an old tab, or the customer's memory.
 - They do not cover every currency boundary (such as very large integers), every invalid field at once, or an actual catalogue update after the developer receives the message. Those are useful future cases; passing these five tests does not imply those paths are safe.
+
+If the published catalogue becomes stale while a customer keeps an old page open, nothing here would notice. The next gaps to close are the estimator's firm-looking dynamic label, a real stale-page comparison across deployments, and price-update validation boundaries. The test setup stubs only `scrollIntoView`, because jsdom has no layout to scroll; it does not stub form generation, validation, or message construction.
 
 The further test required by the lab will be selected after both test PRs can be compared. Choosing it now would defeat the requirement to find a case neither of us had considered.
