@@ -14,14 +14,14 @@
     "preview": "vite preview",
     "lint:html": "htmlhint index.html",
     "lint:css": "stylelint \"css/**/*.css\"",
-    "lint:code": "eslint \"src/**/*.ts\" \"scripts/**/*.js\" \"tests/**/*.js\" \"*.config.js\"",
+    "lint:code": "eslint \"src/**/*.ts\" \"scripts/**/*.js\" \"tests/**/*.js\" \"*.config.js\" \"*.config.cjs\"",
     "typecheck": "tsc --noEmit",
     "validate:data": "node scripts/validate-data.js",
     "lint": "npm run lint:html && npm run lint:css && npm run lint:code && npm test",
-    "format:check": "prettier --check \"*.html\" \"css/**/*.css\" \"src/**/*.ts\" \"scripts/**/*.js\" \"tests/**/*.js\"",
-    "format": "prettier --write \"*.html\" \"css/**/*.css\" \"src/**/*.ts\" \"scripts/**/*.js\" \"tests/**/*.js\"",
+    "format:check": "prettier --check \"*.html\" \"css/**/*.css\" \"src/**/*.ts\" \"scripts/**/*.js\" \"tests/**/*.js\" \"*.config.cjs\"",
+    "format": "prettier --write \"*.html\" \"css/**/*.css\" \"src/**/*.ts\" \"scripts/**/*.js\" \"tests/**/*.js\" \"*.config.cjs\"",
     "prepare": "husky",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js && jest --runInBand"
   },
   "lint-staged": {
     "*.html": [
@@ -43,11 +43,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "@swc/core": "^1.16.31",
+    "@swc/jest": "^0.2.39",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
     "htmlhint": "^1.9.2",
     "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "lint-staged": "^17.6.2",
     "prettier": "^3.10.1",
     "stylelint": "^18.1.0",

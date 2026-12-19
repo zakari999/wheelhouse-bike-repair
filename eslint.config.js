@@ -21,7 +21,7 @@ export default [
     }
   },
   {
-    files: ['eslint.config.js', 'scripts/**/*.js', 'tests/**/*.js'],
+    files: ['eslint.config.js', '*.config.cjs', 'scripts/**/*.js', 'tests/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
