@@ -100,7 +100,7 @@ Label each comment with the EE03 type (issue, suggestion, question, nitpick, pra
 
 ## Current branch reconciliation
 
-Muktar opened draft PR #36 with Jest and SWC before learning that Jeremiah already had an unpushed `ts-jest` setup. That branch history is real and will not be rewritten to pretend the tooling was never added. Jeremiah's tooling PR should be reviewed and merged into `develop` first. Muktar will then merge `develop` into `feature/price-update-tests`, replace the provisional SWC configuration with the agreed `ts-jest` setup in a follow-up commit, and rerun every check. PR #36 stays draft until the ten-attempt investigation, kill-list, further test, and pair review are complete.
+Muktar opened draft PR #36 with Jest and SWC before learning that Jeremiah already had an unpublished `ts-jest` setup. That branch history is real and was not rewritten. Jeremiah's tooling PR #37 was reviewed, approved, and merged into `develop`; Muktar then merged `develop` into `feature/price-update-tests` with a merge commit, resolved the package conflicts in favor of the agreed `ts-jest` setup, removed SWC, and confirmed Jest runs all five colocated tests. Full lint, format, typecheck, build, and two randomized runs pass. PR #36 remains draft until the ten-attempt investigation, clean-clone run, further test selected after both test sets are visible, and pair review are complete.
 
 ## Decisions
 
