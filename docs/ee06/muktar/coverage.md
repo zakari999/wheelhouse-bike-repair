@@ -33,8 +33,14 @@ After Jeremiah's tooling PR #37 merged, the suite passed with the agreed `ts-jes
 - jsdom does not prove the form looks usable at mobile widths or that a real WhatsApp client opens and sends. The link test checks its URL and message, not delivery.
 - The tests do not verify who can read the public client-side login, and the form does not authenticate on a server. It prepares a request; it cannot publish a price. A developer still edits and deploys the catalogue.
 - The current customer complaint concerns the quote estimator's wording and an unknown visit. Jeremiah's tests should cover that customer path. These form tests cannot reconstruct an old deployment, an old tab, or the customer's memory.
-- They do not cover every currency boundary (such as very large integers), every invalid field at once, or an actual catalogue update after the developer receives the message. Those are useful future cases; passing these five tests does not imply those paths are safe.
+- They do not cover every currency boundary (such as very large integers), every invalid field at once, or an actual catalogue update after the developer receives the message. Those are useful future cases; passing these tests does not imply those paths are safe.
 
 If the published catalogue becomes stale while a customer keeps an old page open, nothing here would notice. The next gaps to close are the estimator's firm-looking dynamic label, a real stale-page comparison across deployments, and price-update validation boundaries. The test setup stubs only `scrollIntoView`, because jsdom has no layout to scroll; it does not stub form generation, validation, or message construction.
 
-The further test required by the lab will be selected after both test PRs can be compared. Choosing it now would defeat the requirement to find a case neither of us had considered.
+## Review follow-up and further test
+
+After comparing Jeremiah's PR #38 with this suite, I added the further test: reject `90071992547409.93` cedis. Converting that amount to pesewas exceeds JavaScript's safe integer range. Neither suite checked this case. It protects Kwame from preparing a draft with rounded, inaccurate money. Removing `Number.isSafeInteger` made this test fail; restoring it made the test pass. This is an input boundary check, not a claim that the workshop normally charges such amounts.
+
+Jeremiah's review also prompted seven tests: initial hidden state, incorrect password, correct login, zero price, single decimal digit, changed-price preview, and invalidating a prepared draft after an edit. Each caught its corresponding deliberate break: showing the section immediately, accepting any password, rejecting the correct password, accepting zero, using `padStart`, always showing unchanged preview text, and keeping an old link visible. All temporary changes were restored. The suite now has 13 tests. These login tests protect UI behavior only; public JavaScript credentials do not provide server authentication.
+
+I reviewed all 16 tests in #38 in an isolated copy. Each passed normally and failed after a corresponding deliberate break. The review records remaining gaps rather than treating a passing suite as complete protection.
