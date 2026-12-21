@@ -46,7 +46,7 @@ GH₵190, GH₵480, and the BMX exclusion were invented for this lab. The other 
 
 ## Quote and enquiry rules
 
-The estimator accepts a bike type and selected service IDs. It lists priced items, inspection items, bike-check items, unavailable items, and items included by another priced job separately. It only shows a **priced subtotal** when at least one selected job can be priced. That subtotal excludes unpriced work and is never described as Kwame's final quote. If the bike type is `other`, no subtotal is shown. Inclusion applies only when the covering service has a price for that bike.
+The estimator accepts a bike type and selected service IDs. It lists priced items, inspection items, bike-check items, unavailable items, and items included by another priced job separately. It only shows a **priced subtotal** when at least one selected job can be priced. That subtotal excludes unpriced work and is never described as Kwame's final quote. If the bike type is `other`, jobs with one price for every bike still count towards the subtotal, and bike-dependent jobs are left out until the bike is checked. Inclusion applies only when the covering service has a price for that bike.
 
 The extra improvement on Muktar's branch is a bike-aware enquiry builder. It carries the current bike type, chosen work, subtotal, and unpriced items into the prepared contact message, without writing a stale generated line into the customer's notes. Kwame receives a clearer request and customers see uncertainty before travelling to the shop. The partner's separate improvement should be documented in their own PR.
 
