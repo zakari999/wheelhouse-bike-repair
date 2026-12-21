@@ -267,7 +267,10 @@ export function initPriceUpdateForm(): void {
 
     error.textContent = '';
     input.removeAttribute('aria-invalid');
-    preview.textContent = `${formatGhs(entry.amountPesewas)} → ${formatGhs(newAmount)}`;
+    preview.textContent =
+      newAmount === entry.amountPesewas
+        ? 'Current price unchanged.'
+        : `${formatGhs(entry.amountPesewas)} → ${formatGhs(newAmount)}`;
 
     return true;
   }
@@ -322,7 +325,7 @@ export function initPriceUpdateForm(): void {
 
       const newAmount = parsePriceInput(value);
 
-      if (newAmount === null) return [];
+      if (newAmount === null || newAmount === entry.amountPesewas) return [];
 
       return [
         {
