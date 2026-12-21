@@ -28,7 +28,7 @@ function arrowIcon(): SVGSVGElement {
 
 function displayedPrice(service: Service): { label: string; value: string; reason: string } {
   if (service.pricing.kind === 'fixed')
-    return { label: 'PRICE', value: formatGhs(service.pricing.amountPesewas), reason: '' };
+    return { label: 'FROM', value: formatGhs(service.pricing.amountPesewas), reason: '' };
   if (service.pricing.kind === 'inspection-required')
     return { label: 'PRICE', value: 'After inspection', reason: service.pricing.reason };
   const prices = Object.values(service.pricing.pricesByBikePesewas).filter(
