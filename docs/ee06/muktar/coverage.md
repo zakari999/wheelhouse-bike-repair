@@ -18,7 +18,7 @@ The two unchanged-price tests were run and observed failing on commit `76569d4` 
 
 I temporarily made each change below to `src/price-update.ts`, ran only the named Jest test, then restored the original source. Each run failed with one failed test; a subsequent `git diff -- src/` was empty and the full suite passed. These mutations are checks of the tests, not product changes.
 
-After Jeremiah's tooling PR #37 merged, the suite passed with the agreed `ts-jest` transformer and Jest randomization using seeds `20261219` and `20261220`. The existing Node suite ran on both commands. A further run from a clean clone remains part of the pre-merge checks.
+After Jeremiah's tooling PR #37 merged, the suite passed with the agreed `ts-jest` transformer and Jest randomization using seeds `20261219` and `20261220`. The existing Node suite ran on both commands. The completed 13-test suite also passed from a clean clone after `npm ci`, with seeds `20261221` and `20261222`. The 17 Node tests, typecheck, lint, formatting, and build passed there too.
 
 | Test | Temporary break | Why the failure matters |
 | --- | --- | --- |
