@@ -54,3 +54,11 @@ test('an enquiry with a price says Kwame confirms the final amount', () => {
 
   expect(message).toContain('Kwame will confirm the work and final price before starting.');
 });
+
+test('a rebuild with no price for an unknown bike does not absorb the priced jobs', () => {
+  const quote = buildQuoteSummary(['full-bike-rebuild', 'basic-tune-up'], 'other');
+
+  const lines = quote.lines.map((line) => `${line.serviceId}: ${line.kind}`);
+
+  expect(lines).toEqual(['full-bike-rebuild: bike-check', 'basic-tune-up: priced']);
+});
