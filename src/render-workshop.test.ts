@@ -48,3 +48,12 @@ test('estimator options show fixed-price jobs as starting prices', () => {
     FIXED_PRICE_JOBS.map(() => expect.stringMatching(/^From GH₵ \d/))
   );
 });
+
+test('service cards never show an amount for inspection-only jobs', () => {
+  renderWorkshop();
+
+  expect(['Brake overhaul', 'Custom builds & upgrades'].map(cardPrice)).toEqual([
+    'PRICE After inspection',
+    'PRICE After inspection'
+  ]);
+});

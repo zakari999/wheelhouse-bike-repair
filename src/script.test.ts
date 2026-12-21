@@ -21,6 +21,10 @@ function chooseBike(bike: string): void {
   select.dispatchEvent(new Event('change'));
 }
 
+function tick(serviceId: string): void {
+  document.querySelector<HTMLInputElement>(`input[value="${serviceId}"]`)!.checked = true;
+}
+
 function optionPrice(serviceId: string): string | null | undefined {
   return document
     .querySelector(`input[value="${serviceId}"]`)
@@ -32,4 +36,15 @@ test('choosing a bike keeps fixed-price jobs marked as starting prices', () => {
   chooseBike('road');
 
   expect(optionPrice('basic-tune-up')).toMatch(/^From GH₵ \d/);
+});
+
+test('a subtotal that leaves out inspection work says so', () => {
+  tick('basic-tune-up');
+  tick('brake-overhaul');
+
+  chooseBike('road');
+
+  expect(document.querySelector('#estimate-summary')?.textContent).toContain(
+    'The subtotal covers priced work only.'
+  );
 });
