@@ -1,6 +1,8 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, jest, test } from '@jest/globals';
+import { workshop } from './data/workshop.ts';
+import { formatGhs } from './quote.ts';
 
 const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
 
@@ -46,5 +48,27 @@ test('a subtotal that leaves out inspection work says so', () => {
 
   expect(document.querySelector('#estimate-summary')?.textContent).toContain(
     'The subtotal covers priced work only.'
+  );
+});
+
+test('a fully priced subtotal still says Kwame confirms the price', () => {
+  tick('basic-tune-up');
+
+  chooseBike('road');
+
+  expect(document.querySelector('#estimate-summary')?.textContent).toContain(
+    'Kwame will confirm the final work and price.'
+  );
+});
+
+test('the subtotal on the page adds up the chosen jobs', () => {
+  const { 'basic-tune-up': tuneUp, 'chain-replacement': chain } = workshop.services;
+  tick('basic-tune-up');
+  tick('chain-replacement');
+
+  chooseBike('road');
+
+  expect(document.querySelector('#estimate-total')?.textContent).toBe(
+    formatGhs(tuneUp.pricing.amountPesewas + chain.pricing.amountPesewas)
   );
 });
