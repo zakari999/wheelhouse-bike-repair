@@ -4,7 +4,7 @@ import { renderWorkshop } from './render-workshop.ts';
 import { workshop } from './data/workshop.ts';
 import { buildQuoteSummary, formatGhs, priceForBike } from './quote.ts';
 import { BIKE_TYPES, SERVICE_IDS } from './types/workshop.ts';
-import type { BikeSelection, CategoryId, ServiceId } from './types/workshop.ts';
+import type { BikeSelection, CategoryId, Service, ServiceId } from './types/workshop.ts';
 import type { QuoteLine } from './quote.ts';
 
 // ==========================================================================
@@ -374,10 +374,11 @@ function initQuoteEstimator() {
         optionPrice.textContent = optionPrice.dataset.defaultPrice ?? '';
         continue;
       }
-      const price = priceForBike(workshop.services[checkbox.value], bikeType);
+      const service: Service = workshop.services[checkbox.value];
+      const price = priceForBike(service, bikeType);
       optionPrice.textContent =
         typeof price === 'number'
-          ? formatGhs(price)
+          ? `${service.pricing.kind === 'fixed' ? 'From ' : ''}${formatGhs(price)}`
           : price === 'inspection'
             ? 'After inspection'
             : price === 'not-offered'
